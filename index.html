@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quién es Quién: Edición Marvel Online</title>
+  <title>¿Quién es Quién? Marvel y Mitologías</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Bangers (Cómic) e Inter (Interfaz) -->
@@ -15,7 +15,7 @@
   <script type="module" src="script.js" defer></script>
   
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col" data-category="marvel">
 
   <!-- Toast de notificaciones (reemplaza alert) -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#F7D117] text-black font-bold text-sm px-5 py-2.5 rounded-xl comic-box text-center max-w-sm"></div>
@@ -27,14 +27,14 @@
     <div class="max-w-xl w-full bg-[#152538] rounded-2xl comic-box p-6 sm:p-8 space-y-6">
       <!-- Encabezado Lobby -->
       <div class="text-center space-y-2">
-        <div class="inline-block bg-[#E62429] text-white font-comic text-4xl sm:text-5xl px-5 py-1 rounded-xl comic-box tracking-wider">
-          MARVEL
+        <div class="category-brand inline-block bg-[#E62429] text-white font-comic text-4xl sm:text-5xl px-5 py-1 rounded-xl comic-box tracking-wider">
+          <span id="lobby-brand-mark">MARVEL</span>
         </div>
         <h1 class="font-comic text-4xl sm:text-5xl text-[#F7D117] drop-shadow-[3px_3px_0_#000] leading-none">
           ¿QUIÉN ES QUIÉN?
         </h1>
-        <p class="text-xs sm:text-sm text-slate-300 font-semibold">
-          48 Personajes de Marvel • Multijugador Online &amp; Modo CPU
+        <p id="lobby-category-summary" class="text-xs sm:text-sm text-slate-300 font-semibold">
+          48 personajes de Marvel • Multijugador Online &amp; Modo CPU
         </p>
       </div>
 
@@ -50,6 +50,22 @@
           placeholder="Ej: TonyStark, Wanda99..."
           class="w-full bg-[#152538] text-white font-bold px-3.5 py-2.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none text-sm"
         />
+      </div>
+
+      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
+        <p id="category-label" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
+          Elige una categoría
+        </p>
+        <div id="category-submenu" class="grid grid-cols-2 gap-2" role="group" aria-labelledby="category-label">
+          <button id="btn-category-marvel" type="button" class="category-option is-selected rounded-lg border-2 px-3 py-2 text-left" data-category="marvel" aria-pressed="true">
+            <span class="block font-comic text-lg leading-tight">MARVEL</span>
+            <span class="block text-[10px] opacity-80">Héroes y villanos</span>
+          </button>
+          <button id="btn-category-gods" type="button" class="category-option rounded-lg border-2 px-3 py-2 text-left" data-category="gods" aria-pressed="false">
+            <span class="block font-comic text-lg leading-tight">MITOLOGÍAS</span>
+            <span class="block text-[10px] opacity-80">Dioses del mundo</span>
+          </button>
+        </div>
       </div>
 
       <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
@@ -155,8 +171,8 @@
     <header class="bg-[#0D1B2A]/95 border-b-4 border-black sticky top-0 z-30 shadow-lg">
       <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="bg-[#E62429] text-white font-comic text-xl sm:text-2xl px-2.5 py-0.5 rounded comic-box leading-none">
-            MARVEL
+          <div class="category-brand bg-[#E62429] text-white font-comic text-xl sm:text-2xl px-2.5 py-0.5 rounded comic-box leading-none">
+            <span id="game-brand-mark">MARVEL</span>
           </div>
           <div>
             <h1 class="font-comic text-xl sm:text-2xl text-[#F7D117] leading-none drop-shadow-[2px_2px_0_#000]">
@@ -222,6 +238,10 @@
         <div id="board-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3">
           <!-- Tarjetas generadas dinámicamente -->
         </div>
+        <details id="god-image-credits" class="hidden bg-[#152538] rounded-xl comic-box p-3 text-xs text-slate-300">
+          <summary class="cursor-pointer font-bold text-[#F7D117]">Créditos y licencias de los retratos</summary>
+          <ul id="god-image-credit-list" class="mt-2 space-y-1.5"></ul>
+        </details>
       </section>
 
       <!-- Panel Lateral -->
@@ -299,7 +319,7 @@
 
               <!-- Preguntas de rasgos de Marvel -->
               <div>
-                <p class="text-[11px] uppercase font-bold text-slate-300 mb-1.5">Preguntas de rasgos Marvel:</p>
+                <p id="questions-title" class="text-[11px] uppercase font-bold text-slate-300 mb-1.5">Preguntas de rasgos Marvel:</p>
                 <div id="questions-list" class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto custom-scroll pr-1">
                   <!-- Botones de preguntas -->
                 </div>

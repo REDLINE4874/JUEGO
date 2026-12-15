@@ -93,9 +93,9 @@
     })();
 
     /*************************************************************************
-     * 3. 48 PERSONAJES DE MARVEL + CARGA DE IMÁGENES ORIGINALES + SVG FALLBACK
+     * 3. CATEGORÍAS DE PERSONAJES, RETRATOS Y SVG DE RESPALDO
      *************************************************************************/
-    const CHARACTERS = [
+    const MARVEL_CHARACTERS = [
       { id: 'spiderman',     name: 'Spider-Man',      apiMatch: ['spider-man'],          color: '#E62429', traits: ['mascara', 'vengador', 'superfuerza'] },
       { id: 'ironman',       name: 'Iron Man',        apiMatch: ['iron man'],            color: '#b91c1c', traits: ['mascara', 'armadura', 'vuela', 'vengador', 'tecnologia'] },
       { id: 'captainamerica',name: 'Captain America', apiMatch: ['captain america'],     color: '#1d4ed8', traits: ['mascara', 'vengador', 'armas', 'superfuerza', 'tecnologia'] },
@@ -146,7 +146,7 @@
       { id: 'doctoroctopus', name: 'Doctor Octopus',  apiMatch: ['doctor octopus'],       color: '#ea580c', traits: ['cabello', 'villano', 'tecnologia', 'superfuerza'] }
     ];
 
-    const QUESTIONS = [
+    const MARVEL_QUESTIONS = [
       { id: 'q_mascara',   trait: 'mascara',    text: '¿Usa máscara o casco?' },
       { id: 'q_capa',      trait: 'capa',       text: '¿Tiene capa?' },
       { id: 'q_mujer',     trait: 'mujer',      text: '¿Es mujer?' },
@@ -172,20 +172,244 @@
       { id: 'q_cosmico',   trait: 'cosmico',    text: '¿Tiene origen o poderes cósmicos?' }
     ];
 
-    const CHARACTER_COUNT = CHARACTERS.length;
+    const GOD_CHARACTERS = [
+      { id: 'zeus', name: 'Zeus', color: '#2563eb', traits: ['greco', 'cielo', 'trueno', 'arma', 'proteccion'] },
+      { id: 'hera', name: 'Hera', color: '#7c3aed', traits: ['greco', 'femenina', 'familia', 'proteccion'] },
+      { id: 'poseidon', name: 'Poseidón', color: '#0284c7', traits: ['greco', 'mar', 'tormenta', 'arma', 'animales'] },
+      { id: 'athena', name: 'Atenea', color: '#64748b', traits: ['greco', 'femenina', 'sabiduria', 'guerra', 'arma', 'proteccion'] },
+      { id: 'ares', name: 'Ares', color: '#b91c1c', traits: ['greco', 'guerra', 'arma'] },
+      { id: 'aphrodite', name: 'Afrodita', color: '#db2777', traits: ['greco', 'femenina', 'amor', 'fertilidad'] },
+
+      { id: 'odin', name: 'Odín', color: '#4f46e5', traits: ['nordico', 'sabiduria', 'magia', 'guerra', 'animales'] },
+      { id: 'thor_god', name: 'Thor', color: '#0ea5e9', traits: ['nordico', 'trueno', 'tormenta', 'arma', 'proteccion'] },
+      { id: 'loki_god', name: 'Loki', color: '#16a34a', traits: ['nordico', 'magia', 'travesura', 'cambio_forma'] },
+      { id: 'freya', name: 'Freyja', color: '#c026d3', traits: ['nordico', 'femenina', 'amor', 'magia', 'guerra', 'fertilidad'] },
+      { id: 'tyr', name: 'Tyr', color: '#dc2626', traits: ['nordico', 'guerra', 'arma', 'proteccion'] },
+      { id: 'frigg', name: 'Frigg', color: '#9333ea', traits: ['nordico', 'femenina', 'familia', 'magia'] },
+
+      { id: 'ra', name: 'Ra', color: '#f59e0b', traits: ['egipcio', 'sol', 'cielo', 'creacion'] },
+      { id: 'isis', name: 'Isis', color: '#7c3aed', traits: ['egipcio', 'femenina', 'magia', 'sanacion', 'familia', 'proteccion'] },
+      { id: 'osiris', name: 'Osiris', color: '#15803d', traits: ['egipcio', 'inframundo', 'cosecha', 'creacion'] },
+      { id: 'anubis', name: 'Anubis', color: '#334155', traits: ['egipcio', 'inframundo', 'animales', 'proteccion'] },
+      { id: 'horus', name: 'Horus', color: '#ca8a04', traits: ['egipcio', 'cielo', 'guerra', 'animales', 'proteccion'] },
+      { id: 'bastet', name: 'Bastet', color: '#ea580c', traits: ['egipcio', 'femenina', 'animales', 'familia', 'proteccion'] },
+
+      { id: 'amaterasu', name: 'Amaterasu', color: '#eab308', traits: ['japones', 'femenina', 'sol', 'cielo', 'creacion'] },
+      { id: 'susanoo', name: 'Susanoo', color: '#0891b2', traits: ['japones', 'mar', 'tormenta', 'arma'] },
+      { id: 'tsukuyomi', name: 'Tsukuyomi', color: '#6366f1', traits: ['japones', 'luna', 'cielo'] },
+      { id: 'inari', name: 'Inari', color: '#f97316', traits: ['japones', 'cosecha', 'animales', 'prosperidad'] },
+      { id: 'izanagi', name: 'Izanagi', color: '#2563eb', traits: ['japones', 'creacion', 'mar'] },
+      { id: 'izanami', name: 'Izanami', color: '#9333ea', traits: ['japones', 'femenina', 'creacion', 'inframundo'] },
+
+      { id: 'shiva', name: 'Shiva', color: '#4f46e5', traits: ['hindu', 'creacion', 'destruccion', 'magia'] },
+      { id: 'vishnu', name: 'Vishnu', color: '#2563eb', traits: ['hindu', 'proteccion', 'creacion', 'mar'] },
+      { id: 'brahma', name: 'Brahma', color: '#ea580c', traits: ['hindu', 'creacion', 'sabiduria'] },
+      { id: 'lakshmi', name: 'Lakshmi', color: '#db2777', traits: ['hindu', 'femenina', 'prosperidad', 'amor', 'fertilidad'] },
+      { id: 'ganesha', name: 'Ganesha', color: '#f97316', traits: ['hindu', 'sabiduria', 'proteccion', 'animales'] },
+      { id: 'durga', name: 'Durga', color: '#dc2626', traits: ['hindu', 'femenina', 'guerra', 'arma', 'proteccion'] },
+
+      { id: 'quetzalcoatl', name: 'Quetzalcóatl', color: '#0d9488', traits: ['azteca', 'viento', 'sabiduria', 'creacion', 'animales'] },
+      { id: 'tlaloc', name: 'Tláloc', color: '#0284c7', traits: ['azteca', 'cielo', 'mar', 'tormenta', 'cosecha'] },
+      { id: 'huitzilopochtli', name: 'Huitzilopochtli', color: '#b91c1c', traits: ['azteca', 'sol', 'guerra', 'arma'] },
+      { id: 'tezcatlipoca', name: 'Tezcatlipoca', color: '#1f2937', traits: ['azteca', 'noche', 'magia', 'travesura'] },
+      { id: 'coatlicue', name: 'Coatlicue', color: '#15803d', traits: ['azteca', 'femenina', 'creacion', 'fertilidad'] },
+      { id: 'xochiquetzal', name: 'Xōchiquetzal', color: '#ec4899', traits: ['azteca', 'femenina', 'amor', 'fertilidad', 'naturaleza'] },
+
+      { id: 'lugh', name: 'Lugh', color: '#ca8a04', traits: ['celta', 'sol', 'sabiduria', 'arma'] },
+      { id: 'brigid', name: 'Brigid', color: '#f97316', traits: ['celta', 'femenina', 'fuego', 'sanacion', 'sabiduria'] },
+      { id: 'morrigan', name: 'La Morrigan', color: '#7c2d12', traits: ['celta', 'femenina', 'guerra', 'inframundo', 'animales'] },
+      { id: 'cernunnos', name: 'Cernunnos', color: '#16a34a', traits: ['celta', 'naturaleza', 'animales', 'fertilidad'] },
+      { id: 'dagda', name: 'El Dagda', color: '#854d0e', traits: ['celta', 'cosecha', 'magia', 'proteccion'] },
+      { id: 'manannan', name: 'Manannán', color: '#0369a1', traits: ['celta', 'mar', 'magia', 'inframundo'] },
+
+      { id: 'shango', name: 'Shangó', color: '#dc2626', traits: ['yoruba', 'trueno', 'fuego', 'guerra', 'arma'] },
+      { id: 'oshun', name: 'Oshún', color: '#eab308', traits: ['yoruba', 'femenina', 'mar', 'amor', 'fertilidad', 'sanacion'] },
+      { id: 'oya', name: 'Oyá', color: '#7c3aed', traits: ['yoruba', 'femenina', 'tormenta', 'viento', 'inframundo'] },
+      { id: 'yemaya', name: 'Yemayá', color: '#0284c7', traits: ['yoruba', 'femenina', 'mar', 'familia', 'fertilidad'] },
+      { id: 'obatala', name: 'Obatalá', color: '#64748b', traits: ['yoruba', 'creacion', 'sabiduria', 'proteccion'] },
+      { id: 'esu', name: 'Eshú', color: '#b45309', traits: ['yoruba', 'mensajero', 'travesura', 'caminos'] },
+
+      { id: 'pele', name: 'Pele', color: '#ef4444', traits: ['polinesio', 'femenina', 'fuego', 'creacion', 'naturaleza'] },
+      { id: 'maui', name: 'Māui', color: '#0f766e', traits: ['polinesio', 'mar', 'travesura', 'naturaleza'] },
+      { id: 'tangaroa', name: 'Tangaroa', color: '#0369a1', traits: ['polinesio', 'mar', 'creacion', 'animales'] },
+      { id: 'tane', name: 'Tāne', color: '#15803d', traits: ['polinesio', 'naturaleza', 'creacion', 'cielo'] },
+      { id: 'hina', name: 'Hina', color: '#a855f7', traits: ['polinesio', 'femenina', 'luna', 'mar'] },
+      { id: 'tawhirimatea', name: 'Tāwhirimātea', color: '#475569', traits: ['polinesio', 'viento', 'tormenta', 'cielo'] }
+    ];
+
+    const GOD_WIKIPEDIA_TITLES = {
+      zeus: 'Zeus',
+      hera: 'Hera',
+      poseidon: 'Poseidon',
+      athena: 'Athena',
+      ares: 'Ares',
+      aphrodite: 'Aphrodite',
+      odin: 'Odin',
+      thor_god: 'Thor',
+      loki_god: 'Loki',
+      freya: 'Freyja',
+      tyr: 'Tyr',
+      frigg: 'Frigg',
+      ra: 'Ra (Egyptian god)',
+      isis: 'Isis',
+      osiris: 'Osiris',
+      anubis: 'Anubis',
+      horus: 'Horus',
+      bastet: 'Bastet',
+      amaterasu: 'Amaterasu',
+      susanoo: 'Susanoo-no-Mikoto',
+      tsukuyomi: 'Tsukuyomi-no-Mikoto',
+      inari: 'Inari Ōkami',
+      izanagi: 'Izanagi',
+      izanami: 'Izanami',
+      shiva: 'Shiva',
+      vishnu: 'Vishnu',
+      brahma: 'Brahma',
+      lakshmi: 'Lakshmi',
+      ganesha: 'Ganesha',
+      durga: 'Durga',
+      quetzalcoatl: 'Quetzalcoatl',
+      tlaloc: 'Tlaloc',
+      huitzilopochtli: 'Huitzilopochtli',
+      tezcatlipoca: 'Tezcatlipoca',
+      coatlicue: 'Coatlicue',
+      xochiquetzal: 'Xochiquetzal',
+      lugh: 'Lugh',
+      brigid: 'Brigid',
+      morrigan: 'The Morrígan',
+      cernunnos: 'Cernunnos',
+      dagda: 'The Dagda',
+      manannan: 'Manannán mac Lir',
+      shango: 'Shango',
+      oshun: 'Oshun',
+      oya: 'Oya',
+      yemaya: 'Yemọja',
+      obatala: 'Obatala',
+      esu: 'Eshu',
+      pele: 'Pele (deity)',
+      maui: 'Māui (mythology)',
+      tangaroa: 'Tangaroa',
+      tane: 'Tāne',
+      hina: 'Hina (goddess)',
+      tawhirimatea: 'Tāwhirimātea'
+    };
+
+    const GOD_CURATED_COMMONS_FILES = {
+      tyr: 'IB 299 4to Tyr.jpg',
+      ra: 'Ra Enthroned in the Tomb of Roy.jpg',
+      susanoo: 'The God Susanoo no Mikoto Defeats the Evil Spirits - 進雄尊悪神退治.jpg',
+      izanagi: 'Nishikawa Sukenobu - The God Izanagi and Goddess Izanami - 2015.300.115 - Metropolitan Museum of Art.jpg',
+      quetzalcoatl: 'Quetzalcoatl telleriano2.jpg',
+      tlaloc: "(Auch) Tlaloc - dieu de la pluie - Culture aztèque - Musée des Amériques d'Auch.jpg",
+      huitzilopochtli: 'Huitzilopochtli, the Principal Aztec God WDL6725.png',
+      coatlicue: 'Huitzilopochtli naciendo de Coatlicue.jpg',
+      xochiquetzal: 'Xochiquetzal from Codex Borgia.jpg',
+      oya: 'Oya. Yansãn. Oyamensãnorun.JPG',
+      obatala: 'Òrìṣà Obàtálá – Yorùbá Orisha of Creation and Purity 01.png',
+      pele: 'Pele by David Howard Hitchcock, c. 1929.jpg',
+      maui: 'Maui Snaring the Sun, pen and ink, circa 1927, Honolulu Academy of Arts.jpg',
+      tangaroa: 'Stone sculpture, Rarotonga, Cook Islands.jpg',
+      tawhirimatea: 'Maorigodsymbols.jpg'
+    };
+
+    const GOD_QUESTIONS = [
+      { id: 'q_greco', trait: 'greco', text: '¿Pertenece a la mitología griega?' },
+      { id: 'q_nordico', trait: 'nordico', text: '¿Pertenece a la mitología nórdica?' },
+      { id: 'q_egipcio', trait: 'egipcio', text: '¿Pertenece a la mitología egipcia?' },
+      { id: 'q_japones', trait: 'japones', text: '¿Pertenece a la mitología japonesa?' },
+      { id: 'q_hindu', trait: 'hindu', text: '¿Pertenece a la mitología hindú?' },
+      { id: 'q_azteca', trait: 'azteca', text: '¿Pertenece a la mitología azteca?' },
+      { id: 'q_celta', trait: 'celta', text: '¿Pertenece a la mitología celta?' },
+      { id: 'q_yoruba', trait: 'yoruba', text: '¿Pertenece a la tradición yoruba?' },
+      { id: 'q_polinesio', trait: 'polinesio', text: '¿Pertenece a una tradición polinesia?' },
+      { id: 'q_femenina', trait: 'femenina', text: '¿Se le reconoce principalmente como diosa?' },
+      { id: 'q_cielo', trait: 'cielo', text: '¿Se asocia con el cielo?' },
+      { id: 'q_trueno', trait: 'trueno', text: '¿Se asocia con el trueno?' },
+      { id: 'q_mar', trait: 'mar', text: '¿Se asocia con el mar o las aguas?' },
+      { id: 'q_inframundo', trait: 'inframundo', text: '¿Se relaciona con el inframundo o el más allá?' },
+      { id: 'q_sol', trait: 'sol', text: '¿Se asocia con el Sol?' },
+      { id: 'q_luna', trait: 'luna', text: '¿Se asocia con la Luna?' },
+      { id: 'q_guerra', trait: 'guerra', text: '¿Se asocia con la guerra?' },
+      { id: 'q_sabiduria', trait: 'sabiduria', text: '¿Se asocia con la sabiduría?' },
+      { id: 'q_amor', trait: 'amor', text: '¿Se asocia con el amor?' },
+      { id: 'q_cosecha', trait: 'cosecha', text: '¿Se asocia con la cosecha o la agricultura?' },
+      { id: 'q_magia', trait: 'magia', text: '¿Se asocia con la magia?' },
+      { id: 'q_creacion', trait: 'creacion', text: '¿Participa en relatos de creación?' },
+      { id: 'q_proteccion', trait: 'proteccion', text: '¿Se le invoca como protector o protectora?' },
+      { id: 'q_naturaleza', trait: 'naturaleza', text: '¿Se asocia con la naturaleza?' },
+      { id: 'q_fuego', trait: 'fuego', text: '¿Se asocia con el fuego?' },
+      { id: 'q_sanacion', trait: 'sanacion', text: '¿Se asocia con la sanación?' },
+      { id: 'q_travesura', trait: 'travesura', text: '¿Es conocido por su astucia o travesuras?' },
+      { id: 'q_mensajero', trait: 'mensajero', text: '¿Es mensajero o mediador entre mundos?' },
+      { id: 'q_arma', trait: 'arma', text: '¿Se representa con un arma o atributo de combate?' },
+      { id: 'q_familia', trait: 'familia', text: '¿Se asocia con la familia o la maternidad?' },
+      { id: 'q_tormenta', trait: 'tormenta', text: '¿Se asocia con tormentas o vientos?' },
+      { id: 'q_fertilidad', trait: 'fertilidad', text: '¿Se asocia con la fertilidad?' },
+      { id: 'q_prosperidad', trait: 'prosperidad', text: '¿Se asocia con la prosperidad?' },
+      { id: 'q_animales', trait: 'animales', text: '¿Se relaciona con animales sagrados?' }
+    ];
+
+    const CATEGORY_SETS = {
+      marvel: { label: 'Marvel', logo: 'MARVEL', characters: MARVEL_CHARACTERS, questions: MARVEL_QUESTIONS },
+      gods: { label: 'Dioses del mundo', logo: 'MITOLOGÍAS', characters: GOD_CHARACTERS, questions: GOD_QUESTIONS }
+    };
+    let activeCategoryId = 'marvel';
+    let CHARACTERS = CATEGORY_SETS.marvel.characters;
+    let QUESTIONS = CATEGORY_SETS.marvel.questions;
+    let CHARACTER_COUNT = CHARACTERS.length;
 
     // Mapa de URLs cargadas desde Superhero API
     const characterImages = {};
+    const characterImageAttributions = {};
+    let marvelPortraitCount = 0;
+    let godPortraitCount = 0;
+    let godPortraitsPromise = null;
+    const GOD_SIGILS = [
+      ['trueno', '⚡'],
+      ['sol', '☀'],
+      ['luna', '☾'],
+      ['mar', '≈'],
+      ['fuego', '♨'],
+      ['guerra', '⚔'],
+      ['sabiduria', '◇'],
+      ['magia', '✦'],
+      ['naturaleza', '❧'],
+      ['creacion', '✥'],
+      ['cielo', '✧'],
+      ['animales', '◉']
+    ];
+
+    function getGodSigil(char) {
+      const match = GOD_SIGILS.find(([trait]) => char.traits.includes(trait));
+      return match ? match[1] : '✦';
+    }
 
     // Respaldo SVG estilo cómic por si falla alguna imagen externa
     function createFallbackSVGDataUri(char) {
       const initials = char.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const isGodCategory = activeCategoryId === 'gods';
+      const isDagda = char.id === 'dagda';
+      const emblem = isGodCategory ? getGodSigil(char) : initials;
+      const emblemSize = isGodCategory ? 40 : 30;
       const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
           <rect width="120" height="140" fill="${char.color}"/>
-          <circle cx="60" cy="56" r="34" fill="#0D1B2A" stroke="#000" stroke-width="4"/>
-          <text x="60" y="68" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="30">${initials}</text>
-          <path d="M18 140 Q60 98 102 140 Z" fill="#0D1B2A" stroke="#000" stroke-width="3"/>
+          ${isDagda ? `
+            <circle cx="60" cy="59" r="50" fill="#f2ca75" opacity=".24"/>
+            <path d="M25 140 30 112Q35 96 48 89Q60 98 73 89Q87 96 92 112L97 140Z" fill="#155e4b" stroke="#0D1B2A" stroke-width="4"/>
+            <ellipse cx="60" cy="52" rx="25" ry="31" fill="#e6bd91" stroke="#0D1B2A" stroke-width="3"/>
+            <path d="M34 47Q28 19 57 15Q89 15 87 47L78 39Q61 44 42 35Z" fill="#a84424" stroke="#0D1B2A" stroke-width="3"/>
+            <path d="M39 59Q60 68 81 59Q77 84 60 91Q43 84 39 59Z" fill="#8e3b24" stroke="#0D1B2A" stroke-width="3"/>
+            <path d="M46 51h8m12 0h8M56 59l4 2m-8 5q8 5 16 0" fill="none" stroke="#0D1B2A" stroke-width="3" stroke-linecap="round"/>
+            <path d="M27 94Q12 91 15 110Q17 128 34 127L33 120Q23 121 22 111Q20 101 29 101Z" fill="none" stroke="#f2ca75" stroke-width="4"/>
+            <path d="m22 101 11 19m-14-10 15 1m55-44 13 61" fill="none" stroke="#49301e" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="96" cy="54" rx="14" ry="11" fill="#c9954e" stroke="#0D1B2A" stroke-width="3"/>
+          ` : `
+            <circle cx="60" cy="56" r="34" fill="#0D1B2A" stroke="#000" stroke-width="4"/>
+            <text x="60" y="${isGodCategory ? 68 : 66}" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="${emblemSize}">${emblem}</text>
+            ${isGodCategory ? `<text x="60" y="112" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="13">${initials}</text>` : ''}
+            <path d="M18 140 Q60 98 102 140 Z" fill="#0D1B2A" stroke="#000" stroke-width="3"/>
+          `}
         </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
     }
@@ -193,7 +417,208 @@
     function getPortraitHTML(char) {
       const fallback = createFallbackSVGDataUri(char);
       const src = characterImages[char.id] || fallback;
-      return `<img src="${src}" alt="${char.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" class="w-full h-full object-cover object-top" />`;
+      const attribution = characterImageAttributions[char.id];
+      const title = attribution ? `${attribution.artist} — ${attribution.license}` : '';
+      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(char.name)}" title="${escapeHtml(title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" class="w-full h-full object-cover object-top" />`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function normalizeWikiTitle(title) {
+      return String(title).replace(/^File:/i, '').replace(/_/g, ' ').trim().toLowerCase();
+    }
+
+    function chunkArray(items, size) {
+      const chunks = [];
+      for (let index = 0; index < items.length; index += size) {
+        chunks.push(items.slice(index, index + size));
+      }
+      return chunks;
+    }
+
+    function getPlainText(value) {
+      return new DOMParser().parseFromString(value || '', 'text/html').body.textContent.trim().replace(/\s+/g, ' ');
+    }
+
+    function getWikimediaUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && /(^|\.)wikimedia\.org$/i.test(url.hostname) ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getLicenseUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && /(^|\.)creativecommons\.org$/i.test(url.hostname) ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function requestWikiApi(baseUrl, params) {
+      const response = await fetch(`${baseUrl}?${params.toString()}`);
+      if (!response.ok) throw new Error(`Wikimedia HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.info || 'Wikimedia API error');
+      return data.query || {};
+    }
+
+    function renderGodImageCredits() {
+      dom.godImageCreditList.replaceChildren();
+      GOD_CHARACTERS.forEach(char => {
+        const attribution = characterImageAttributions[char.id];
+        const item = document.createElement('li');
+        if (!attribution) {
+          item.textContent = char.id === 'dagda'
+            ? `${char.name} — ilustración original del juego.`
+            : `${char.name} — emblema original del juego.`;
+          dom.godImageCreditList.appendChild(item);
+          return;
+        }
+
+        const source = document.createElement('a');
+        source.href = attribution.sourceUrl;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.className = 'text-sky-300 underline underline-offset-2';
+        source.textContent = `${char.name} — ${attribution.artist}`;
+        item.appendChild(source);
+        item.appendChild(document.createTextNode(` · ${attribution.license}`));
+
+        if (attribution.licenseUrl) {
+          const licenseLink = document.createElement('a');
+          licenseLink.href = attribution.licenseUrl;
+          licenseLink.target = '_blank';
+          licenseLink.rel = 'noopener noreferrer';
+          licenseLink.className = 'ml-1 text-sky-300 underline underline-offset-2';
+          licenseLink.textContent = 'Ver licencia';
+          item.appendChild(licenseLink);
+        }
+        dom.godImageCreditList.appendChild(item);
+      });
+    }
+
+    async function loadGodPortraits() {
+      if (godPortraitsPromise) return godPortraitsPromise;
+
+      godPortraitsPromise = (async () => {
+        const titleToCharacter = new Map(
+          GOD_CHARACTERS.map(char => [normalizeWikiTitle(GOD_WIKIPEDIA_TITLES[char.id]), char])
+        );
+        const pageImageResponses = await Promise.all(
+          chunkArray(Object.values(GOD_WIKIPEDIA_TITLES), 50).map(titles => {
+            const params = new URLSearchParams({
+              action: 'query',
+              titles: titles.join('|'),
+              prop: 'pageimages',
+              piprop: 'name',
+              format: 'json',
+              origin: '*'
+            });
+            return requestWikiApi('https://en.wikipedia.org/w/api.php', params);
+          })
+        );
+
+        const fileToCharacter = new Map();
+        const fileNameByKey = new Map();
+        pageImageResponses.forEach(query => {
+          (query.normalized || []).forEach(entry => {
+            const character = titleToCharacter.get(normalizeWikiTitle(entry.from));
+            if (character) titleToCharacter.set(normalizeWikiTitle(entry.to), character);
+          });
+          (query.redirects || []).forEach(redirect => {
+            const character = titleToCharacter.get(normalizeWikiTitle(redirect.from));
+            if (character) titleToCharacter.set(normalizeWikiTitle(redirect.to), character);
+          });
+          Object.values(query.pages || {}).forEach(page => {
+            const character = titleToCharacter.get(normalizeWikiTitle(page.title));
+            if (character && page.pageimage) {
+              const normalizedFileName = normalizeWikiTitle(page.pageimage);
+              fileToCharacter.set(normalizedFileName, character);
+              fileNameByKey.set(normalizedFileName, page.pageimage);
+            }
+          });
+        });
+
+        Object.entries(GOD_CURATED_COMMONS_FILES).forEach(([characterId, fileName]) => {
+          const character = GOD_CHARACTERS.find(char => char.id === characterId);
+          const normalizedFileName = normalizeWikiTitle(fileName);
+          fileToCharacter.set(normalizedFileName, character);
+          fileNameByKey.set(normalizedFileName, fileName);
+        });
+
+        const requestedFiles = Array.from(fileNameByKey.values());
+        const imageInfoResponses = await Promise.all(
+          chunkArray(requestedFiles, 50).map(files => {
+            const params = new URLSearchParams({
+              action: 'query',
+              titles: files.map(file => `File:${file}`).join('|'),
+              prop: 'imageinfo',
+              iiprop: 'url|extmetadata',
+              iiurlwidth: '400',
+              format: 'json',
+              origin: '*'
+            });
+            return requestWikiApi('https://commons.wikimedia.org/w/api.php', params);
+          })
+        );
+
+        imageInfoResponses.forEach(query => {
+          (query.normalized || []).forEach(entry => {
+            const character = fileToCharacter.get(normalizeWikiTitle(entry.from));
+            if (character) fileToCharacter.set(normalizeWikiTitle(entry.to), character);
+          });
+          Object.values(query.pages || {}).forEach(page => {
+            const character = fileToCharacter.get(normalizeWikiTitle(page.title));
+            const info = page.imageinfo && page.imageinfo[0];
+            if (!character || !info || characterImages[character.id]) return;
+
+            const thumbnailUrl = getWikimediaUrl(info.thumburl);
+            const sourceUrl = getWikimediaUrl(info.descriptionurl);
+            const metadata = info.extmetadata || {};
+            const license = getPlainText(metadata.LicenseShortName && metadata.LicenseShortName.value);
+            const licenseUrl = getLicenseUrl(metadata.LicenseUrl && metadata.LicenseUrl.value);
+            if (!thumbnailUrl || !sourceUrl || !/^(public domain|CC0(?:\s|$)|CC BY(?:-SA)?(?:\s|$))/i.test(license)) return;
+
+            const artist = getPlainText(
+              (metadata.Artist && metadata.Artist.value) ||
+              (metadata.Credit && metadata.Credit.value) ||
+              'Autor desconocido'
+            );
+            characterImages[character.id] = thumbnailUrl;
+            characterImageAttributions[character.id] = { artist, license, licenseUrl, sourceUrl };
+          });
+        });
+
+        godPortraitCount = Object.keys(characterImageAttributions).length;
+        renderGodImageCredits();
+        if (activeCategoryId === 'gods') {
+          dom.apiStatusText.textContent = godPortraitCount
+            ? `✅ ${godPortraitCount}/${GOD_CHARACTERS.length} retratos libres; el resto usa arte original`
+            : '🎨 Usando emblemas mitológicos originales';
+          if (!dom.gameScreen.classList.contains('hidden')) renderBoard();
+        }
+      })().catch(error => {
+        godPortraitsPromise = null;
+        console.warn('No se pudieron cargar retratos libres de Wikimedia:', error);
+        renderGodImageCredits();
+        if (activeCategoryId === 'gods') {
+          dom.apiStatusText.textContent = '🎨 No se pudieron cargar imágenes; se usan emblemas originales';
+        }
+      });
+
+      return godPortraitsPromise;
     }
 
     async function loadMarvelPortraits() {
@@ -203,7 +628,7 @@
         const allHeroes = await res.json();
 
         let matched = 0;
-        CHARACTERS.forEach(char => {
+        MARVEL_CHARACTERS.forEach(char => {
           const found = char.apiId
             ? allHeroes.find(h => h.id === char.apiId)
             : allHeroes.find(h => {
@@ -217,10 +642,15 @@
             matched++;
           }
         });
-        dom.apiStatusText.textContent = `✅ ${matched}/${CHARACTER_COUNT} retratos oficiales cargados`;
+        marvelPortraitCount = matched;
+        if (activeCategoryId === 'marvel') {
+          dom.apiStatusText.textContent = `✅ ${matched}/${MARVEL_CHARACTERS.length} retratos oficiales cargados`;
+        }
       } catch (err) {
         console.warn('No se pudo cargar Superhero API, usando SVG de respaldo:', err);
-        dom.apiStatusText.textContent = '🎨 Usando retratos cómic de respaldo';
+        if (activeCategoryId === 'marvel') {
+          dom.apiStatusText.textContent = '🎨 Usando retratos cómic de respaldo';
+        }
       }
     }
 
@@ -264,7 +694,12 @@
       waitingScreen: document.getElementById('waiting-screen'),
       gameScreen: document.getElementById('game-screen'),
       inputNickname: document.getElementById('input-nickname'),
+      categoryMarvel: document.getElementById('btn-category-marvel'),
+      categoryGods: document.getElementById('btn-category-gods'),
       inputRoundCount: document.getElementById('input-round-count'),
+      lobbyBrandMark: document.getElementById('lobby-brand-mark'),
+      lobbyCategorySummary: document.getElementById('lobby-category-summary'),
+      gameBrandMark: document.getElementById('game-brand-mark'),
       inputRoomCode: document.getElementById('input-room-code'),
       btnCreateRoom: document.getElementById('btn-create-room'),
       btnJoinRoom: document.getElementById('btn-join-room'),
@@ -289,6 +724,8 @@
       btnRandomPick: document.getElementById('btn-random-pick'),
       btnGuessMode: document.getElementById('btn-guess-mode'),
       boardGrid: document.getElementById('board-grid'),
+      godImageCredits: document.getElementById('god-image-credits'),
+      godImageCreditList: document.getElementById('god-image-credit-list'),
       playerSecretSlot: document.getElementById('player-secret-slot'),
       playerSecretName: document.getElementById('player-secret-name'),
       playerSecretTags: document.getElementById('player-secret-tags'),
@@ -307,6 +744,7 @@
       inputCustomQuestion: document.getElementById('input-custom-question'),
       btnSendCustom: document.getElementById('btn-send-custom'),
       questionsList: document.getElementById('questions-list'),
+      questionsTitle: document.getElementById('questions-title'),
       panelOpponentTurn: document.getElementById('panel-opponent-turn'),
       oppTurnTitle: document.getElementById('opp-turn-title'),
       oppThinkingBox: document.getElementById('opp-thinking-box'),
@@ -339,6 +777,42 @@
       dom.toast.classList.remove('hidden');
       clearTimeout(dom.toast._t);
       dom.toast._t = setTimeout(() => dom.toast.classList.add('hidden'), 2800);
+    }
+
+    function setActiveCategory(categoryId) {
+      const category = CATEGORY_SETS[categoryId];
+      if (!category) {
+        showToast('La categoría seleccionada no está disponible.');
+        return false;
+      }
+
+      activeCategoryId = categoryId;
+      CHARACTERS = category.characters;
+      QUESTIONS = category.questions;
+      CHARACTER_COUNT = CHARACTERS.length;
+      document.body.dataset.category = categoryId;
+      [[dom.categoryMarvel, 'marvel'], [dom.categoryGods, 'gods']].forEach(([button, id]) => {
+        const selected = id === categoryId;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      dom.godImageCredits.classList.toggle('hidden', categoryId !== 'gods');
+      dom.lobbyBrandMark.textContent = category.logo;
+      dom.gameBrandMark.textContent = category.logo;
+      dom.lobbyCategorySummary.textContent = categoryId === 'gods'
+        ? `${CHARACTER_COUNT} deidades de nueve tradiciones • Multijugador Online & Modo CPU`
+        : `${CHARACTER_COUNT} personajes de Marvel • Multijugador Online & Modo CPU`;
+      dom.questionsTitle.textContent =
+        categoryId === 'gods' ? 'Preguntas sobre dioses y mitologías:' : 'Preguntas de rasgos Marvel:';
+      dom.apiStatusText.textContent = categoryId === 'gods'
+        ? godPortraitCount
+          ? `✅ ${godPortraitCount}/${GOD_CHARACTERS.length} retratos libres; el resto usa emblemas originales`
+          : '🌍 Consultando retratos de las deidades...'
+        : marvelPortraitCount
+          ? `✅ ${marvelPortraitCount}/${MARVEL_CHARACTERS.length} retratos oficiales cargados`
+          : '⏳ Cargando retratos oficiales de Marvel...';
+      if (categoryId === 'gods') loadGodPortraits();
+      return true;
     }
 
     function showScreen(name) {
@@ -375,11 +849,12 @@
     function renderBoard() {
       dom.boardGrid.innerHTML = '';
       const selecting = isSelectingSecret();
+      const cardBackLabel = activeCategoryId === 'gods' ? 'DIOSES' : 'MARVEL';
 
       CHARACTERS.forEach(char => {
         const isFlipped = game.myFlipped.has(char.id);
         const scene = document.createElement('div');
-        scene.className = `card-scene aspect-[3/4] cursor-pointer select-none ${isFlipped ? 'is-flipped' : ''}`;
+        scene.className = `card-scene aspect-[3/4] cursor-pointer select-none ${activeCategoryId === 'gods' ? 'god-card-scene' : ''} ${isFlipped ? 'is-flipped' : ''}`;
         scene.dataset.id = char.id;
 
         const highlightClass = (selecting || (game.guessMode && !isFlipped))
@@ -392,14 +867,14 @@
               <div class="flex-1 overflow-hidden bg-[#0D1B2A]">
                 ${getPortraitHTML(char)}
               </div>
-              <div class="bg-[#E62429] border-t-2 border-black py-1 px-1 text-center">
+              <div class="card-name-strip bg-[#E62429] border-t-2 border-black py-1 px-1 text-center">
                 <span class="font-comic text-sm sm:text-base text-white tracking-wide leading-none block truncate">
                   ${char.name}
                 </span>
               </div>
             </div>
             <div class="card-face card-back border-2 border-slate-700 flex flex-col items-center justify-center p-2 text-center">
-              <span class="font-comic text-2xl text-[#E62429] opacity-80">MARVEL</span>
+              <span class="font-comic text-2xl text-[#E62429] opacity-80">${cardBackLabel}</span>
               <span class="text-[10px] text-slate-400 font-bold uppercase mt-1">Descartado</span>
               <span class="text-[10px] text-slate-500 mt-0.5 truncate max-w-full">${char.name}</span>
             </div>
@@ -486,6 +961,7 @@
       }
       const roundLimit = getSelectedRoundLimit();
       if (roundLimit === null) return;
+      if (!setActiveCategory(activeCategoryId)) return;
       game.nickname = dom.inputNickname.value.trim() || 'Jugador 1';
       const code = generateRoomCode();
       game.mode = 'ONLINE';
@@ -499,6 +975,7 @@
         await setDoc(getRoomRef(code), {
           code,
           status: 'WAITING', // WAITING | SELECTING | PLAYING | ROUND_OVER | SERIES_OVER
+          category: activeCategoryId,
           roundLimit: game.roundLimit,
           roundNumber: 1,
           p1RoundWins: 0,
@@ -523,7 +1000,7 @@
         });
 
         dom.waitingRoomCode.textContent = code;
-        dom.waitingRoundInfo.textContent = `Se jugarán ${game.roundLimit} rondas; gana quien obtenga más victorias.`;
+        dom.waitingRoundInfo.textContent = `Categoría: ${CATEGORY_SETS[activeCategoryId].label}. Se jugarán ${game.roundLimit} rondas.`;
         showScreen('WAITING');
         subscribeToRoom(code);
       } catch (err) {
@@ -555,6 +1032,7 @@
           showToast('Esa sala ya está llena o en curso.');
           return;
         }
+        if (!setActiveCategory(data.category || 'marvel')) return;
 
         game.mode = 'ONLINE';
         game.roomCode = code;
@@ -582,6 +1060,7 @@
         (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
+          if (data.category && data.category !== activeCategoryId && !setActiveCategory(data.category)) return;
           const previousRoomData = game.roomData;
           game.roomData = data;
           syncOnlineUI(data, previousRoomData);
@@ -748,6 +1227,7 @@
      * 8. MODO 1 JUGADOR VS CPU
      *************************************************************************/
     function startCpuSeries() {
+      if (!setActiveCategory(activeCategoryId)) return;
       const roundLimit = getSelectedRoundLimit();
       if (roundLimit === null) return;
       game.roundLimit = roundLimit;
@@ -784,7 +1264,9 @@
       dom.btnGuessMode.classList.add('hidden');
       dom.phaseBadge.textContent = 'SELECCIÓN';
       dom.setupTitle.textContent = '¡ELIGE TU PERSONAJE SECRETO!';
-      dom.setupDesc.textContent = `Haz clic en uno de los ${CHARACTER_COUNT} personajes de Marvel. La CPU elegirá el suyo en secreto.`;
+      dom.setupDesc.textContent = activeCategoryId === 'gods'
+        ? `Elige uno de los ${CHARACTER_COUNT} dioses y deidades de distintas culturas. La CPU elegirá el suyo en secreto.`
+        : `Haz clic en uno de los ${CHARACTER_COUNT} personajes de Marvel. La CPU elegirá el suyo en secreto.`;
       dom.statusText.textContent = roundNotice || 'Elige tu personaje secreto en el tablero (o pulsa "Al azar").';
       dom.btnRematch.textContent = 'SIGUIENTE RONDA';
 
@@ -1240,6 +1722,8 @@
     dom.btnCreateRoom.addEventListener('click', createOnlineRoom);
     dom.btnJoinRoom.addEventListener('click', joinOnlineRoom);
     dom.btnPlayCpu.addEventListener('click', startCpuSeries);
+    dom.categoryMarvel.addEventListener('click', () => setActiveCategory('marvel'));
+    dom.categoryGods.addEventListener('click', () => setActiveCategory('gods'));
     dom.btnCancelRoom.addEventListener('click', leaveToLobby);
     dom.btnLeaveGame.addEventListener('click', leaveToLobby);
     dom.btnBackLobby.addEventListener('click', leaveToLobby);
