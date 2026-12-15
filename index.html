@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quién es Quién: Edición Marvel Online</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Bangers (Cómic) e Inter (Interfaz) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="firebase-config.js"></script>
+  <script type="module" src="script.js" defer></script>
+  
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast de notificaciones (reemplaza alert) -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-[#F7D117] text-black font-bold text-sm px-5 py-2.5 rounded-xl comic-box text-center max-w-sm"></div>
+
+  <!-- =====================================================================
+       PANTALLA 1: LOBBY / INICIO
+  ===================================================================== -->
+  <div id="lobby-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-[#152538] rounded-2xl comic-box p-6 sm:p-8 space-y-6">
+      <!-- Encabezado Lobby -->
+      <div class="text-center space-y-2">
+        <div class="inline-block bg-[#E62429] text-white font-comic text-4xl sm:text-5xl px-5 py-1 rounded-xl comic-box tracking-wider">
+          MARVEL
+        </div>
+        <h1 class="font-comic text-4xl sm:text-5xl text-[#F7D117] drop-shadow-[3px_3px_0_#000] leading-none">
+          ¿QUIÉN ES QUIÉN?
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 font-semibold">
+          24 Personajes Originales de Cómic • Multijugador Online &amp; Modo CPU
+        </p>
+      </div>
+
+      <!-- Apodo del jugador -->
+      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
+        <label for="input-nickname" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
+          Tu Nombre de Héroe / Apodo
+        </label>
+        <input
+          id="input-nickname"
+          type="text"
+          maxlength="18"
+          placeholder="Ej: TonyStark, Wanda99..."
+          class="w-full bg-[#152538] text-white font-bold px-3.5 py-2.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none text-sm"
+        />
+      </div>
+
+      <!-- Opciones de juego -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Multijugador Online -->
+        <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black flex flex-col justify-between space-y-3">
+          <div>
+            <span class="inline-block bg-emerald-500 text-black text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-1">Online 2 Jugadores</span>
+            <h2 class="font-comic text-2xl text-white">MULTIJUGADOR</h2>
+            <p class="text-xs text-slate-300">Juega en tiempo real con un amigo usando un código de sala.</p>
+          </div>
+          <div class="space-y-2.5">
+            <button id="btn-create-room" class="w-full comic-btn bg-[#E62429] text-white font-comic text-2xl py-2 rounded-xl">
+              ⚡ CREAR SALA
+            </button>
+            <div class="flex gap-1.5">
+              <input
+                id="input-room-code"
+                type="text"
+                maxlength="6"
+                placeholder="CÓDIGO"
+                class="w-full bg-[#152538] text-[#F7D117] font-comic text-xl tracking-widest text-center uppercase px-2 py-1.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
+              />
+              <button id="btn-join-room" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-3.5 py-1.5 rounded-lg shrink-0">
+                UNIRSE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1 Jugador vs CPU -->
+        <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black flex flex-col justify-between space-y-3">
+          <div>
+            <span class="inline-block bg-sky-400 text-black text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-1">1 Jugador</span>
+            <h2 class="font-comic text-2xl text-white">VS CPU (IA)</h2>
+            <p class="text-xs text-slate-300">Enfrenta a una inteligencia artificial estratégica que deduce tu personaje.</p>
+          </div>
+          <button id="btn-play-cpu" class="w-full comic-btn bg-sky-500 text-black font-comic text-2xl py-2.5 rounded-xl">
+            🤖 JUGAR VS CPU
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado de carga de retratos -->
+      <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+        <span id="api-status-text">⏳ Cargando retratos oficiales de Marvel...</span>
+        <span id="firebase-status-text">🔄 Conectando...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PANTALLA 2: SALA DE ESPERA (MULTIJUGADOR)
+  ===================================================================== -->
+  <div id="waiting-screen" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-[#152538] rounded-2xl comic-box p-6 text-center space-y-5">
+      <span class="inline-block bg-[#E62429] text-white font-comic text-xl px-3 py-0.5 rounded border-2 border-black">
+        SALA CREADA
+      </span>
+      <h2 class="font-comic text-4xl text-[#F7D117]">ESPERANDO AL RIVAL...</h2>
+      <p class="text-sm text-slate-300">Comparte este código de 6 caracteres con tu amigo para que se una:</p>
+
+      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-dashed border-[#F7D117] flex items-center justify-center gap-3">
+        <span id="waiting-room-code" class="font-comic text-5xl text-white tracking-widest">------</span>
+        <button id="btn-copy-code" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-3 py-2 rounded-lg">
+          📋 Copiar
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 animate-pulse">La partida comenzará automáticamente cuando tu rival ingrese...</p>
+
+      <button id="btn-cancel-room" class="comic-btn bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-lg">
+        ← Volver al Lobby
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PANTALLA 3: JUEGO PRINCIPAL (ONLINE Y CPU)
+  ===================================================================== -->
+  <div id="game-screen" class="hidden flex-1 flex flex-col">
+    <!-- Encabezado -->
+    <header class="bg-[#0D1B2A]/95 border-b-4 border-black sticky top-0 z-30 shadow-lg">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-[#E62429] text-white font-comic text-xl sm:text-2xl px-2.5 py-0.5 rounded comic-box leading-none">
+            MARVEL
+          </div>
+          <div>
+            <h1 class="font-comic text-xl sm:text-2xl text-[#F7D117] leading-none drop-shadow-[2px_2px_0_#000]">
+              ¿QUIÉN ES QUIÉN?
+            </h1>
+            <p id="header-mode-label" class="text-[11px] text-slate-300 font-semibold">Modo CPU</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="bg-[#152538] px-2.5 py-1 rounded-lg comic-box flex items-center gap-1.5 text-xs">
+            <span class="text-slate-300">Tus cartas:</span>
+            <span id="player-active-count" class="font-comic text-xl text-[#F7D117]">24</span>
+          </div>
+          <div class="bg-[#152538] px-2.5 py-1 rounded-lg comic-box flex items-center gap-1.5 text-xs">
+            <span id="opponent-count-label" class="text-slate-300">Rival:</span>
+            <span id="opponent-active-count" class="font-comic text-xl text-[#E62429]">24</span>
+          </div>
+          <button id="btn-mute" title="Activar/Silenciar sonido" class="comic-btn bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">
+            <span id="mute-icon">🔊</span>
+          </button>
+          <button id="btn-leave-game" class="comic-btn bg-[#E62429] text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner de estado -->
+    <div id="status-banner" class="bg-gradient-to-r from-[#E62429] via-[#b81b20] to-[#E62429] border-b-2 border-black py-2 px-4 text-center shadow-md">
+      <p id="status-text" class="text-xs sm:text-sm font-bold text-white drop-shadow-[1px_1px_0_#000]">
+        Elige tu personaje secreto en el tablero.
+      </p>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Tablero de 24 tarjetas -->
+      <section class="lg:col-span-8 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#152538] p-3 rounded-xl comic-box">
+          <div class="flex items-center gap-2">
+            <span id="phase-badge" class="bg-[#F7D117] text-black font-comic text-lg px-2.5 py-0.5 rounded border-2 border-black">
+              SELECCIÓN
+            </span>
+            <span id="board-hint" class="text-xs sm:text-sm text-slate-300">
+              Haz clic en un personaje para elegir tu identidad secreta
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-random-pick" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-3 py-1.5 rounded-lg">
+              🎲 Al azar
+            </button>
+            <button id="btn-guess-mode" class="hidden comic-btn bg-[#F7D117] text-black font-comic text-lg px-4 py-1 rounded-lg tracking-wide">
+              🎯 ¡ADIVINAR PERSONAJE!
+            </button>
+          </div>
+        </div>
+
+        <div id="board-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3">
+          <!-- Tarjetas generadas dinámicamente -->
+        </div>
+      </section>
+
+      <!-- Panel Lateral -->
+      <aside class="lg:col-span-4 flex flex-col gap-4">
+
+        <!-- Tu Personaje Secreto -->
+        <div class="bg-[#152538] p-3.5 rounded-xl comic-box">
+          <div class="flex items-center gap-3">
+            <div id="player-secret-slot" class="w-20 h-24 rounded-lg bg-[#0D1B2A] border-2 border-dashed border-slate-500 flex items-center justify-center overflow-hidden shrink-0">
+              <span class="font-comic text-3xl text-slate-500">?</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[11px] uppercase tracking-wider text-[#F7D117] font-bold">Tu Personaje Secreto</p>
+              <h2 id="player-secret-name" class="font-comic text-2xl text-white truncate">Sin elegir</h2>
+              <div id="player-secret-tags" class="flex flex-wrap gap-1 mt-1">
+                <span class="text-[11px] text-slate-400">Elige una tarjeta del tablero</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Interacción -->
+        <div class="bg-[#152538] p-4 rounded-xl comic-box">
+          <!-- Setup / Esperando selección -->
+          <div id="panel-setup" class="text-center py-3 space-y-1">
+            <p id="setup-title" class="font-comic text-2xl text-[#F7D117]">¡ELIGE TU IDENTIDAD!</p>
+            <p id="setup-desc" class="text-xs sm:text-sm text-slate-300">
+              Selecciona a uno de los 24 héroes o villanos del tablero. Tu rival nunca podrá verlo.
+            </p>
+          </div>
+
+          <!-- Turno del Jugador -->
+          <div id="panel-my-turn" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-comic text-2xl text-[#F7D117]">TU TURNO</h3>
+              <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-semibold">Te toca preguntar</span>
+            </div>
+
+            <!-- Esperando respuesta del rival online -->
+            <div id="waiting-answer-box" class="hidden bg-[#0D1B2A] p-4 rounded-xl border-2 border-[#F7D117] text-center space-y-2">
+              <p class="text-xs text-[#F7D117] uppercase font-bold">Pregunta enviada al rival:</p>
+              <p id="sent-question-text" class="text-sm font-bold text-white"></p>
+              <p class="text-xs text-slate-400 animate-pulse">⏳ Esperando respuesta SÍ / NO...</p>
+            </div>
+
+            <!-- Respuesta recibida -->
+            <div id="received-answer-box" class="hidden p-3 rounded-xl border-2 border-black text-center space-y-2">
+              <p id="ans-question-text" class="text-xs text-slate-200"></p>
+              <p id="ans-badge" class="font-comic text-4xl tracking-wider"></p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button id="btn-auto-discard" class="hidden comic-btn bg-sky-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg">
+                  ⚡ Auto-descartar
+                </button>
+                <button id="btn-end-turn" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-4 py-1.5 rounded-lg">
+                  Terminar Turno ➔
+                </button>
+              </div>
+            </div>
+
+            <!-- Selector de preguntas (rasgos + libre) -->
+            <div id="ask-controls" class="space-y-3">
+              <!-- Pregunta libre (solo online) -->
+              <div id="custom-question-box" class="hidden space-y-1.5">
+                <label class="text-[11px] uppercase font-bold text-slate-300">Pregunta libre personalizada:</label>
+                <div class="flex gap-1.5">
+                  <input
+                    id="input-custom-question"
+                    type="text"
+                    maxlength="90"
+                    placeholder="Ej: ¿Tiene ojos rojos?"
+                    class="flex-1 bg-[#0D1B2A] text-white text-xs px-3 py-2 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
+                  />
+                  <button id="btn-send-custom" class="comic-btn bg-[#E62429] text-white font-bold text-xs px-3 py-1.5 rounded-lg">
+                    Enviar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preguntas de rasgos de Marvel -->
+              <div>
+                <p class="text-[11px] uppercase font-bold text-slate-300 mb-1.5">Preguntas de rasgos Marvel:</p>
+                <div id="questions-list" class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto custom-scroll pr-1">
+                  <!-- Botones de preguntas -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turno del Rival (Responder SÍ/NO o Esperar) -->
+          <div id="panel-opponent-turn" class="hidden space-y-3 text-center">
+            <div class="flex items-center justify-between">
+              <h3 id="opp-turn-title" class="font-comic text-2xl text-[#E62429]">TURNO DEL RIVAL</h3>
+              <span class="text-xs bg-red-500/20 text-red-300 border border-red-500/40 px-2 py-0.5 rounded font-semibold">Rival</span>
+            </div>
+
+            <!-- Esperando que el rival haga pregunta -->
+            <div id="opp-thinking-box" class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-slate-700">
+              <p id="opp-thinking-text" class="text-sm text-slate-300 animate-pulse">
+                ⏳ El rival está pensando su pregunta o descartando tarjetas...
+              </p>
+            </div>
+
+            <!-- Pregunta recibida del rival -->
+            <div id="opp-question-box" class="hidden space-y-3">
+              <div class="bg-[#0D1B2A] p-3.5 rounded-xl border-2 border-[#F7D117]">
+                <p class="text-[11px] text-[#F7D117] uppercase font-bold mb-1">El rival pregunta sobre tu personaje:</p>
+                <p id="opp-question-text" class="text-base font-extrabold text-white"></p>
+              </div>
+              <div id="cpu-error-msg" class="hidden bg-amber-500/20 border border-amber-400 text-amber-200 text-xs p-2 rounded-lg font-semibold"></div>
+              <div class="grid grid-cols-2 gap-3">
+                <button id="btn-answer-yes" class="comic-btn bg-emerald-500 text-black font-comic text-2xl py-2 rounded-xl">
+                  ¡SÍ!
+                </button>
+                <button id="btn-answer-no" class="comic-btn bg-[#E62429] text-white font-comic text-2xl py-2 rounded-xl">
+                  ¡NO!
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial en vivo -->
+        <div class="bg-[#152538] p-3.5 rounded-xl comic-box flex flex-col">
+          <h3 class="font-comic text-xl text-white mb-2 flex items-center justify-between">
+            <span>📜 HISTORIAL EN VIVO</span>
+            <span id="turn-counter" class="text-xs font-sans text-slate-400 font-semibold">Turno 0</span>
+          </h3>
+          <div id="history-log" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1 text-xs">
+            <p class="text-slate-400 italic">Aún no se han hecho preguntas.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal de Confirmación de Adivinanza -->
+  <div id="guess-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#152538] max-w-sm w-full rounded-2xl comic-box p-5 text-center space-y-4">
+      <h2 class="font-comic text-3xl text-[#F7D117]">¿ARRIESGAS ESTE PERSONAJE?</h2>
+      <div id="guess-modal-avatar" class="w-28 h-32 mx-auto rounded-xl overflow-hidden border-2 border-black bg-[#0D1B2A]"></div>
+      <p class="text-sm text-slate-200">
+        ¿Crees que el personaje secreto de tu rival es <strong id="guess-modal-name" class="text-[#F7D117]"></strong>?
+      </p>
+      <p class="text-xs text-slate-400">Si aciertas, ¡ganas la partida! Si fallas, esta tarjeta se descartará y pasará el turno.</p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="btn-cancel-guess" class="comic-btn bg-slate-700 text-white font-bold py-2 rounded-xl text-sm">
+          Cancelar
+        </button>
+        <button id="btn-confirm-guess" class="comic-btn bg-[#E62429] text-white font-comic text-xl py-2 rounded-xl">
+          ¡ADIVINAR!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Victoria / Derrota -->
+  <div id="endgame-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#152538] max-w-md w-full rounded-2xl comic-box p-6 text-center space-y-4">
+      <div id="endgame-badge" class="inline-block font-comic text-4xl px-5 py-1 rounded-xl border-2 border-black shadow-md"></div>
+      <p id="endgame-message" class="text-sm sm:text-base text-slate-200 font-semibold"></p>
+
+      <div class="grid grid-cols-2 gap-4 pt-1">
+        <div class="bg-[#0D1B2A] p-3 rounded-xl border-2 border-slate-700">
+          <p class="text-[11px] uppercase text-[#F7D117] font-bold mb-1">Tu personaje</p>
+          <div id="end-my-img" class="w-24 h-28 mx-auto rounded-lg overflow-hidden border border-black"></div>
+          <p id="end-my-name" class="font-comic text-xl mt-1.5 text-white"></p>
+        </div>
+        <div class="bg-[#0D1B2A] p-3 rounded-xl border-2 border-slate-700">
+          <p class="text-[11px] uppercase text-[#E62429] font-bold mb-1">Personaje Rival</p>
+          <div id="end-opp-img" class="w-24 h-28 mx-auto rounded-lg overflow-hidden border border-black"></div>
+          <p id="end-opp-name" class="font-comic text-xl mt-1.5 text-white"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btn-rematch" class="comic-btn bg-[#F7D117] text-black font-comic text-2xl py-2 rounded-xl">
+          🔄 REVANCHA
+        </button>
+        <button id="btn-back-lobby" class="comic-btn bg-slate-700 text-white font-bold text-sm py-2 rounded-xl">
+          Volver al Lobby
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+</body>
+</html>
