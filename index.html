@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¿Quién es Quién? Marvel y Mitologías</title>
+  <title>¿Quién es Quién? Juego de personajes</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Bangers (Cómic) e Inter (Interfaz) -->
@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..700,0..1,-50..200" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <script src="firebase-config.js"></script>
-  <script type="module" src="script.js" defer></script>
+  <link rel="stylesheet" href="src/styles.css?v=4" />
+  <script src="config/firebase-config.js"></script>
+  <script type="module" src="src/main.js" defer></script>
   
 </head>
 <body class="min-h-screen flex flex-col" data-category="marvel">
@@ -59,16 +59,7 @@
         <p id="category-label" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
           Elige una categoría
         </p>
-        <div id="category-submenu" class="grid grid-cols-2 gap-2" role="group" aria-labelledby="category-label">
-          <button id="btn-category-marvel" type="button" class="category-option is-selected rounded-lg border-2 px-3 py-2 text-left" data-category="marvel" aria-pressed="true">
-            <span class="block font-comic text-lg leading-tight">MARVEL</span>
-            <span class="block text-[10px] opacity-80">Héroes y villanos</span>
-          </button>
-          <button id="btn-category-disney" type="button" class="category-option rounded-lg border-2 px-3 py-2 text-left" data-category="disney" aria-pressed="false">
-            <span class="block font-comic text-lg leading-tight">DISNEY &amp; PIXAR</span>
-            <span class="block text-[10px] opacity-80">Personajes animados</span>
-          </button>
-        </div>
+        <div id="category-submenu" class="grid grid-cols-2 gap-2" role="group" aria-labelledby="category-label"></div>
       </div>
 
       <div id="game-settings" class="bg-[#0D1B2A] p-4 sm:p-5 rounded-xl border-2 border-black space-y-5">
@@ -350,15 +341,16 @@
 
             <!-- Selector de preguntas (rasgos + libre) -->
             <div id="ask-controls" class="space-y-3">
-              <!-- Pregunta libre (solo online) -->
+              <!-- Pregunta personalizada -->
               <div id="custom-question-box" class="hidden space-y-1.5">
-                <label class="text-[11px] uppercase font-bold text-slate-300">Pregunta libre personalizada:</label>
+                <label for="input-custom-question" class="text-[11px] uppercase font-bold text-slate-300">Pregunta personalizada:</label>
+                <p class="text-[11px] text-slate-400">En modo CPU, pregunta por un rasgo incluido en las opciones de arriba.</p>
                 <div class="flex gap-1.5">
                   <input
                     id="input-custom-question"
                     type="text"
                     maxlength="90"
-                    placeholder="Ej: ¿Tiene ojos rojos?"
+                    placeholder="Ej: ¿Tiene una capa?"
                     class="flex-1 bg-[#0D1B2A] text-white text-xs px-3 py-2 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
                   />
                   <button id="btn-send-custom" class="comic-btn bg-[#E62429] text-white font-bold text-xs px-3 py-1.5 rounded-lg">

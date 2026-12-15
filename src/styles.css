@@ -87,7 +87,7 @@
       outline-offset: 2px;
     }
 
-    body[data-category="marvel"] .category-option.is-selected {
+    .category-option.is-selected {
       background: #E62429;
       border-color: #F7D117;
       color: #ffffff;

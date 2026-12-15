@@ -12,6 +12,7 @@ import {
   updateDoc,
   onSnapshot,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { THEMES } from "./themes/index.js";
 
 /*************************************************************************
  * 1. CONFIGURACIÓN DE FIREBASE (REGLAS OBLIGATORIAS 1, 2 Y 3)
@@ -144,1237 +145,16 @@ const SoundFX = (() => {
 })();
 
 /*************************************************************************
- * 4. CATEGORÍAS DE PERSONAJES (MARVEL Y DISNEY), RETRATOS Y SVG RESPALDO
+ * 4. REGISTRO DE TEMÁTICAS, RETRATOS Y SVG DE RESPALDO
  *************************************************************************/
-const MARVEL_CHARACTERS = [
-  {
-    id: "spiderman",
-    name: "Spider-Man",
-    apiMatch: ["spider-man"],
-    color: "#E62429",
-    traits: ["mascara", "vengador", "superfuerza"],
-  },
-  {
-    id: "ironman",
-    name: "Iron Man",
-    apiMatch: ["iron man"],
-    color: "#b91c1c",
-    traits: ["mascara", "armadura", "vuela", "vengador", "tecnologia"],
-  },
-  {
-    id: "captainamerica",
-    name: "Captain America",
-    apiMatch: ["captain america"],
-    color: "#1d4ed8",
-    traits: ["mascara", "vengador", "armas", "superfuerza", "tecnologia"],
-  },
-  {
-    id: "thor",
-    name: "Thor",
-    apiMatch: ["thor"],
-    color: "#0284c7",
-    traits: [
-      "capa",
-      "cabello",
-      "vuela",
-      "vengador",
-      "armas",
-      "barba",
-      "superfuerza",
-      "cosmico",
-    ],
-  },
-  {
-    id: "hulk",
-    name: "Hulk",
-    apiMatch: ["hulk"],
-    color: "#16a34a",
-    traits: ["cabello", "vengador", "piel_color", "superfuerza"],
-  },
-  {
-    id: "blackwidow",
-    name: "Black Widow",
-    apiMatch: ["black widow"],
-    color: "#991b1b",
-    traits: ["mujer", "cabello", "vengador", "armas"],
-  },
-  {
-    id: "doctorstrange",
-    name: "Doctor Strange",
-    apiMatch: ["doctor strange"],
-    color: "#4338ca",
-    traits: ["capa", "cabello", "vuela", "magia", "vengador", "barba"],
-  },
-  {
-    id: "blackpanther",
-    name: "Black Panther",
-    apiMatch: ["black panther"],
-    color: "#312e81",
-    traits: ["mascara", "armadura", "vengador", "armas", "tecnologia"],
-  },
-  {
-    id: "scarletwitch",
-    name: "Scarlet Witch",
-    apiMatch: ["scarlet witch"],
-    color: "#be123c",
-    traits: ["mujer", "cabello", "vuela", "magia", "vengador"],
-  },
-  {
-    id: "captainmarvel",
-    name: "Captain Marvel",
-    apiId: 157,
-    apiMatch: ["captain marvel"],
-    color: "#1e40af",
-    traits: ["mujer", "cabello", "vuela", "magia", "vengador", "cosmico"],
-  },
-  {
-    id: "wolverine",
-    name: "Wolverine",
-    apiMatch: ["wolverine"],
-    color: "#ca8a04",
-    traits: ["cabello", "armas", "barba", "mutante", "sanacion", "superfuerza"],
-  },
-  {
-    id: "deadpool",
-    name: "Deadpool",
-    apiMatch: ["deadpool"],
-    color: "#dc2626",
-    traits: ["mascara", "villano", "armas", "sanacion"],
-  },
-  {
-    id: "storm",
-    name: "Storm",
-    apiMatch: ["storm"],
-    color: "#475569",
-    traits: ["mujer", "capa", "cabello", "vuela", "magia", "mutante", "xmen"],
-  },
-  {
-    id: "magneto",
-    name: "Magneto",
-    apiMatch: ["magneto"],
-    color: "#7e22ce",
-    traits: ["mascara", "capa", "villano", "vuela", "magia", "mutante", "xmen"],
-  },
-  {
-    id: "loki",
-    name: "Loki",
-    apiMatch: ["loki"],
-    color: "#15803d",
-    traits: ["mascara", "capa", "villano", "cabello", "magia"],
-  },
-  {
-    id: "thanos",
-    name: "Thanos",
-    apiMatch: ["thanos"],
-    color: "#6b21a8",
-    traits: [
-      "villano",
-      "armadura",
-      "magia",
-      "piel_color",
-      "superfuerza",
-      "cosmico",
-    ],
-  },
-  {
-    id: "groot",
-    name: "Groot",
-    apiMatch: ["groot"],
-    color: "#78350f",
-    traits: ["piel_color", "superfuerza", "cosmico"],
-  },
-  {
-    id: "rocketraccoon",
-    name: "Rocket Raccoon",
-    apiMatch: ["rocket raccoon"],
-    color: "#c2410c",
-    traits: ["piel_color", "armas", "tecnologia", "cosmico"],
-  },
-  {
-    id: "gamora",
-    name: "Gamora",
-    apiMatch: ["gamora"],
-    color: "#15803d",
-    traits: [
-      "mujer",
-      "cabello",
-      "piel_color",
-      "armas",
-      "cosmico",
-      "superfuerza",
-    ],
-  },
-  {
-    id: "venom",
-    name: "Venom",
-    apiMatch: ["venom"],
-    color: "#111827",
-    traits: ["mascara", "villano", "piel_color", "superfuerza", "sanacion"],
-  },
-  {
-    id: "daredevil",
-    name: "Daredevil",
-    apiMatch: ["daredevil"],
-    color: "#991b1b",
-    traits: ["mascara", "armas", "superfuerza"],
-  },
-  {
-    id: "vision",
-    name: "Vision",
-    apiMatch: ["vision"],
-    color: "#0f766e",
-    traits: ["capa", "vuela", "vengador", "piel_color", "armadura"],
-  },
-  {
-    id: "hawkeye",
-    name: "Hawkeye",
-    apiMatch: ["hawkeye"],
-    color: "#581c87",
-    traits: ["cabello", "vengador", "armas"],
-  },
-  {
-    id: "antman",
-    name: "Ant-Man",
-    apiMatch: ["ant-man"],
-    color: "#b91c1c",
-    traits: ["mascara", "armadura", "vengador", "tecnologia"],
-  },
-  {
-    id: "jeangrey",
-    name: "Jean Grey",
-    apiMatch: ["jean grey"],
-    color: "#ea580c",
-    traits: ["mujer", "cabello", "mutante", "xmen", "telepatia", "vuela"],
-  },
-  {
-    id: "cyclops",
-    name: "Cyclops",
-    apiMatch: ["cyclops"],
-    color: "#dc2626",
-    traits: ["mascara", "mutante", "xmen", "armas"],
-  },
-  {
-    id: "beast",
-    name: "Beast",
-    apiMatch: ["beast"],
-    color: "#2563eb",
-    traits: ["cabello", "mutante", "xmen", "superfuerza"],
-  },
-  {
-    id: "nightcrawler",
-    name: "Nightcrawler",
-    apiMatch: ["nightcrawler"],
-    color: "#7c3aed",
-    traits: ["mutante", "xmen", "piel_color"],
-  },
-  {
-    id: "rogue",
-    name: "Rogue",
-    apiMatch: ["rogue"],
-    color: "#16a34a",
-    traits: ["mujer", "cabello", "mutante", "xmen", "vuela", "superfuerza"],
-  },
-  {
-    id: "colossus",
-    name: "Colossus",
-    apiMatch: ["colossus"],
-    color: "#64748b",
-    traits: ["mutante", "xmen", "armadura", "superfuerza"],
-  },
-  {
-    id: "iceman",
-    name: "Iceman",
-    apiMatch: ["iceman"],
-    color: "#38bdf8",
-    traits: ["mutante", "xmen", "hielo"],
-  },
-  {
-    id: "professorx",
-    name: "Professor X",
-    apiMatch: ["professor x"],
-    color: "#f59e0b",
-    traits: ["mutante", "xmen", "telepatia"],
-  },
-  {
-    id: "invisiblewoman",
-    name: "Invisible Woman",
-    apiMatch: ["invisible woman"],
-    color: "#0ea5e9",
-    traits: ["mujer", "cuatro_fantasticos", "invisible"],
-  },
-  {
-    id: "humantorch",
-    name: "Human Torch",
-    apiMatch: ["human torch"],
-    color: "#f97316",
-    traits: ["cuatro_fantasticos", "vuela", "fuego"],
-  },
-  {
-    id: "thing",
-    name: "The Thing",
-    apiMatch: ["thing"],
-    color: "#b45309",
-    traits: ["cuatro_fantasticos", "superfuerza", "piel_color"],
-  },
-  {
-    id: "misterfantastic",
-    name: "Mister Fantastic",
-    apiMatch: ["mister fantastic"],
-    color: "#2563eb",
-    traits: ["cuatro_fantasticos", "tecnologia"],
-  },
-  {
-    id: "lukecage",
-    name: "Luke Cage",
-    apiMatch: ["luke cage"],
-    color: "#ca8a04",
-    traits: ["cabello", "superfuerza"],
-  },
-  {
-    id: "jessicajones",
-    name: "Jessica Jones",
-    apiMatch: ["jessica jones"],
-    color: "#7e22ce",
-    traits: ["mujer", "cabello", "superfuerza"],
-  },
-  {
-    id: "punisher",
-    name: "Punisher",
-    apiMatch: ["punisher"],
-    color: "#475569",
-    traits: ["cabello", "villano", "armas"],
-  },
-  {
-    id: "moonknight",
-    name: "Moon Knight",
-    apiMatch: ["moon knight"],
-    color: "#94a3b8",
-    traits: ["mascara", "villano", "armas"],
-  },
-  {
-    id: "blade",
-    name: "Blade",
-    apiMatch: ["blade"],
-    color: "#1f2937",
-    traits: ["cabello", "villano", "armas", "sanacion"],
-  },
-  {
-    id: "shehulk",
-    name: "She-Hulk",
-    apiMatch: ["she-hulk"],
-    color: "#16a34a",
-    traits: ["mujer", "cabello", "superfuerza"],
-  },
-  {
-    id: "falcon",
-    name: "Falcon",
-    apiMatch: ["falcon"],
-    color: "#b91c1c",
-    traits: ["mascara", "vengador", "vuela", "tecnologia"],
-  },
-  {
-    id: "wintersoldier",
-    name: "Winter Soldier",
-    apiMatch: ["winter soldier"],
-    color: "#475569",
-    traits: ["cabello", "vengador", "armas", "tecnologia"],
-  },
-  {
-    id: "warmachine",
-    name: "War Machine",
-    apiMatch: ["war machine"],
-    color: "#64748b",
-    traits: ["mascara", "armadura", "vengador", "vuela", "tecnologia"],
-  },
-  {
-    id: "ultron",
-    name: "Ultron",
-    apiMatch: ["ultron"],
-    color: "#dc2626",
-    traits: ["villano", "armadura", "vuela", "tecnologia", "superfuerza"],
-  },
-  {
-    id: "greengoblin",
-    name: "Green Goblin",
-    apiMatch: ["green goblin"],
-    color: "#16a34a",
-    traits: ["mascara", "villano", "vuela", "tecnologia"],
-  },
-  {
-    id: "doctoroctopus",
-    name: "Doctor Octopus",
-    apiMatch: ["doctor octopus"],
-    color: "#ea580c",
-    traits: ["cabello", "villano", "tecnologia", "superfuerza"],
-  },
-];
-
-const MARVEL_QUESTIONS = [
-  { id: "q_mascara", trait: "mascara", text: "¿Usa máscara o casco?" },
-  { id: "q_capa", trait: "capa", text: "¿Tiene capa?" },
-  { id: "q_mujer", trait: "mujer", text: "¿Es mujer?" },
-  { id: "q_villano", trait: "villano", text: "¿Es villano o antihéroe?" },
-  { id: "q_vuela", trait: "vuela", text: "¿Puede volar?" },
-  { id: "q_cabello", trait: "cabello", text: "¿Tiene cabello visible?" },
-  {
-    id: "q_armadura",
-    trait: "armadura",
-    text: "¿Usa armadura o traje metálico?",
-  },
-  { id: "q_magia", trait: "magia", text: "¿Tiene poderes mágicos o cósmicos?" },
-  { id: "q_vengador", trait: "vengador", text: "¿Pertenece a los Vengadores?" },
-  {
-    id: "q_piel",
-    trait: "piel_color",
-    text: "¿Es de piel no humana o colorida?",
-  },
-  { id: "q_armas", trait: "armas", text: "¿Usa armas de combate?" },
-  { id: "q_barba", trait: "barba", text: "¿Tiene barba o vello facial?" },
-  { id: "q_mutante", trait: "mutante", text: "¿Es mutante?" },
-  { id: "q_xmen", trait: "xmen", text: "¿Pertenece a los X-Men?" },
-  {
-    id: "q_fantasticos",
-    trait: "cuatro_fantasticos",
-    text: "¿Pertenece a los Cuatro Fantásticos?",
-  },
-  {
-    id: "q_tech",
-    trait: "tecnologia",
-    text: "¿Depende de tecnología o equipo especial?",
-  },
-  { id: "q_fuerza", trait: "superfuerza", text: "¿Tiene superfuerza?" },
-  { id: "q_sanacion", trait: "sanacion", text: "¿Puede sanar rápidamente?" },
-  {
-    id: "q_telepatia",
-    trait: "telepatia",
-    text: "¿Tiene poderes telepáticos?",
-  },
-  { id: "q_invisible", trait: "invisible", text: "¿Puede volverse invisible?" },
-  { id: "q_fuego", trait: "fuego", text: "¿Controla o produce fuego?" },
-  { id: "q_hielo", trait: "hielo", text: "¿Controla el hielo?" },
-  {
-    id: "q_cosmico",
-    trait: "cosmico",
-    text: "¿Tiene origen o poderes cósmicos?",
-  },
-];
-
-// 48 Personajes icónicos de Disney & Pixar
-const DISNEY_CHARACTERS = [
-  {
-    id: "mickey",
-    name: "Mickey Mouse",
-    apiMatch: ["Mickey Mouse"],
-    filmMatch: ["Fantasia", "Mickey"],
-    wikiTitle: "Mickey Mouse",
-    color: "#dc2626",
-    traits: ["animal", "clasico", "ropa"],
-  },
-  {
-    id: "minnie",
-    name: "Minnie Mouse",
-    apiMatch: ["Minnie Mouse"],
-    filmMatch: ["Mickey"],
-    wikiTitle: "Minnie Mouse",
-    color: "#ec4899",
-    traits: [
-      "animal",
-      "mujer",
-      "clasico",
-      "sombrero",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "donald",
-    name: "Pato Donald",
-    apiMatch: ["Donald Duck"],
-    filmMatch: ["Saludos Amigos", "Three Caballeros", "Fantasia"],
-    wikiTitle: "Donald Duck",
-    color: "#2563eb",
-    traits: ["animal", "clasico", "sombrero", "ropa"],
-  },
-  {
-    id: "goofy",
-    name: "Goofy",
-    apiMatch: ["Goofy"],
-    filmMatch: ["A Goofy Movie", "Saludos Amigos"],
-    wikiTitle: "Goofy",
-    color: "#ea580c",
-    traits: ["animal", "clasico", "sombrero", "ropa", "sidekick"],
-  },
-  {
-    id: "elsa",
-    name: "Elsa",
-    apiMatch: ["Elsa"],
-    filmMatch: ["Frozen"],
-    wikiTitle: "Elsa (Frozen)",
-    color: "#0284c7",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "magia",
-      "canta",
-      "cabello",
-      "agua",
-      "ropa",
-    ],
-  },
-  {
-    id: "anna",
-    name: "Anna",
-    apiMatch: ["Anna"],
-    filmMatch: ["Frozen"],
-    wikiTitle: "Anna (Frozen)",
-    color: "#7c3aed",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "canta",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "olaf",
-    name: "Olaf",
-    apiMatch: ["Olaf"],
-    filmMatch: ["Frozen"],
-    wikiTitle: "Olaf (Frozen)",
-    color: "#38bdf8",
-    traits: ["magia", "canta", "agua", "sidekick", "monstruo_fantasia"],
-  },
-  {
-    id: "simba",
-    name: "Simba",
-    apiMatch: ["Simba"],
-    filmMatch: ["The Lion King"],
-    wikiTitle: "Simba",
-    color: "#d97706",
-    traits: ["animal", "realeza", "canta", "cabello", "pareja_romantica"],
-  },
-  {
-    id: "scar",
-    name: "Scar",
-    apiMatch: ["Scar"],
-    filmMatch: ["The Lion King"],
-    wikiTitle: "Scar (The Lion King)",
-    color: "#7f1d1d",
-    traits: ["animal", "villano", "realeza", "canta", "cabello", "barba"],
-  },
-  {
-    id: "timon",
-    name: "Timón",
-    apiMatch: ["Timon"],
-    filmMatch: ["The Lion King"],
-    wikiTitle: "Timon (The Lion King)",
-    color: "#ca8a04",
-    traits: ["animal", "canta", "sidekick"],
-  },
-  {
-    id: "pumbaa",
-    name: "Pumba",
-    apiMatch: ["Pumbaa"],
-    filmMatch: ["The Lion King"],
-    wikiTitle: "Pumbaa",
-    color: "#9a3412",
-    traits: ["animal", "canta", "cabello", "sidekick"],
-  },
-  {
-    id: "woody",
-    name: "Woody",
-    apiMatch: ["Woody"],
-    filmMatch: ["Toy Story"],
-    wikiTitle: "Woody (Toy Story)",
-    requireExactName: true,
-    color: "#b45309",
-    traits: [
-      "humano",
-      "pixar",
-      "juguete_robot",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "buzz",
-    name: "Buzz Lightyear",
-    apiMatch: ["Buzz Lightyear"],
-    filmMatch: ["Toy Story"],
-    wikiTitle: "Buzz Lightyear",
-    color: "#16a34a",
-    traits: [
-      "humano",
-      "pixar",
-      "juguete_robot",
-      "vuela",
-      "sombrero",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "jessie",
-    name: "Jessie",
-    apiMatch: ["Jessie"],
-    filmMatch: ["Toy Story"],
-    wikiTitle: "Jessie (Toy Story)",
-    color: "#dc2626",
-    traits: [
-      "humano",
-      "mujer",
-      "pixar",
-      "juguete_robot",
-      "sombrero",
-      "cabello",
-      "ropa",
-    ],
-  },
-  {
-    id: "stitch",
-    name: "Stitch",
-    apiMatch: ["Stitch"],
-    filmMatch: ["Lilo & Stitch"],
-    wikiTitle: "Stitch (Lilo & Stitch)",
-    color: "#1d4ed8",
-    traits: ["animal", "piel_color", "monstruo_fantasia", "sidekick"],
-  },
-  {
-    id: "lilo",
-    name: "Lilo",
-    apiMatch: ["Lilo Pelekai", "Lilo"],
-    filmMatch: ["Lilo & Stitch"],
-    wikiTitle: "Lilo Pelekai",
-    color: "#e11d48",
-    traits: ["humano", "mujer", "cabello", "agua", "ropa"],
-  },
-  {
-    id: "aladdin",
-    name: "Aladdín",
-    apiMatch: ["Aladdin"],
-    filmMatch: ["Aladdin"],
-    wikiTitle: "Aladdin (Disney character)",
-    color: "#4f46e5",
-    traits: [
-      "humano",
-      "realeza",
-      "canta",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "jasmine",
-    name: "Jasmín",
-    apiMatch: ["Princess Jasmine", "Jasmine"],
-    filmMatch: ["Aladdin"],
-    wikiTitle: "Princess Jasmine",
-    color: "#0d9488",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "canta",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "genie",
-    name: "El Genio",
-    apiMatch: ["Genie"],
-    filmMatch: ["Aladdin"],
-    wikiTitle: "Genie (Disney)",
-    color: "#0284c7",
-    traits: [
-      "magia",
-      "vuela",
-      "canta",
-      "cabello",
-      "barba",
-      "piel_color",
-      "monstruo_fantasia",
-      "sidekick",
-    ],
-  },
-  {
-    id: "jafar",
-    name: "Jafar",
-    apiMatch: ["Jafar"],
-    filmMatch: ["Aladdin"],
-    wikiTitle: "Jafar (Disney)",
-    color: "#991b1b",
-    traits: [
-      "humano",
-      "villano",
-      "magia",
-      "sombrero",
-      "barba",
-      "ropa",
-      "armas",
-    ],
-  },
-  {
-    id: "ariel",
-    name: "Ariel",
-    apiMatch: ["Ariel"],
-    filmMatch: ["The Little Mermaid"],
-    wikiTitle: "Ariel (The Little Mermaid)",
-    color: "#059669",
-    traits: [
-      "mujer",
-      "realeza",
-      "clasico",
-      "canta",
-      "cabello",
-      "agua",
-      "monstruo_fantasia",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "ursula",
-    name: "Úrsula",
-    apiMatch: ["Ursula"],
-    filmMatch: ["The Little Mermaid"],
-    wikiTitle: "Ursula (The Little Mermaid)",
-    color: "#6b21a8",
-    traits: [
-      "mujer",
-      "villano",
-      "clasico",
-      "magia",
-      "canta",
-      "cabello",
-      "agua",
-      "piel_color",
-      "monstruo_fantasia",
-    ],
-  },
-  {
-    id: "belle",
-    name: "Bella",
-    apiMatch: ["Belle"],
-    filmMatch: ["Beauty and the Beast"],
-    preferFilms: [
-      "Beauty and the Beast: The Enchanted Christmas",
-      "House of Mouse",
-    ],
-    excludeFilms: ["2017"],
-    wikiTitle: "Belle (Disney character)",
-    color: "#eab308",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "canta",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "beast",
-    name: "Bestia",
-    apiMatch: ["Beast"],
-    filmMatch: ["Beauty and the Beast"],
-    excludeFilms: ["2017"],
-    wikiTitle: "Beast (Disney character)",
-    color: "#1e3a8a",
-    traits: [
-      "animal",
-      "realeza",
-      "magia",
-      "cabello",
-      "barba",
-      "ropa",
-      "pareja_romantica",
-      "monstruo_fantasia",
-    ],
-  },
-  {
-    id: "gaston",
-    name: "Gastón",
-    apiMatch: ["Gaston"],
-    filmMatch: ["Beauty and the Beast"],
-    wikiTitle: "Gaston (Beauty and the Beast)",
-    color: "#b91c1c",
-    traits: ["humano", "villano", "canta", "cabello", "ropa", "armas"],
-  },
-  {
-    id: "cinderella",
-    name: "Cenicienta",
-    apiMatch: ["Cinderella"],
-    filmMatch: ["Cinderella"],
-    preferFilms: [
-      "Cinderella II",
-      "Cinderella III",
-      "House of Mouse",
-      "Ralph Breaks the Internet",
-    ],
-    excludeFilms: [
-      "2015",
-      "into the woods",
-      "descendants",
-      "once upon a time",
-      "sneakerella",
-      "lily",
-      "ever after",
-    ],
-    wikiTitle: "Cinderella (Disney character)",
-    color: "#3b82f6",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "clasico",
-      "magia",
-      "canta",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "snowwhite",
-    name: "Blancanieves",
-    apiMatch: ["Snow White"],
-    filmMatch: ["Snow White and the Seven Dwarfs"],
-    preferFilms: ["House of Mouse", "Ralph Breaks the Internet"],
-    wikiTitle: "Snow White (Disney character)",
-    color: "#1d4ed8",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "clasico",
-      "canta",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "maleficent",
-    name: "Maléfica",
-    apiMatch: ["Maleficent"],
-    filmMatch: ["Sleeping Beauty"],
-    excludeFilms: ["2014", "mistress of evil"],
-    wikiTitle: "Maleficent",
-    color: "#581c87",
-    traits: [
-      "mujer",
-      "villano",
-      "clasico",
-      "magia",
-      "sombrero",
-      "ropa",
-      "piel_color",
-      "monstruo_fantasia",
-    ],
-  },
-  {
-    id: "aurora",
-    name: "Aurora",
-    apiMatch: ["Aurora", "Princess Aurora"],
-    filmMatch: ["Sleeping Beauty"],
-    preferFilms: ["House of Mouse", "Ralph Breaks the Internet"],
-    wikiTitle: "Aurora (Sleeping Beauty)",
-    color: "#db2777",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "clasico",
-      "canta",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "mulan",
-    name: "Mulán",
-    apiMatch: ["Mulan", "Fa Mulan"],
-    filmMatch: ["Mulan"],
-    preferFilms: ["Mulan II", "House of Mouse"],
-    excludeFilms: ["2020"],
-    wikiTitle: "Mulan (Disney character)",
-    color: "#be123c",
-    traits: [
-      "humano",
-      "mujer",
-      "canta",
-      "cabello",
-      "ropa",
-      "armas",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "mushu",
-    name: "Mushu",
-    apiMatch: ["Mushu"],
-    filmMatch: ["Mulan"],
-    wikiTitle: "Mushu",
-    color: "#dc2626",
-    traits: ["animal", "magia", "piel_color", "monstruo_fantasia", "sidekick"],
-  },
-  {
-    id: "moana",
-    name: "Moana",
-    apiMatch: ["Moana"],
-    filmMatch: ["Moana"],
-    wikiTitle: "Moana (character)",
-    color: "#0891b2",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "canta",
-      "cabello",
-      "agua",
-      "ropa",
-      "armas",
-    ],
-  },
-  {
-    id: "maui",
-    name: "Maui",
-    apiMatch: ["Maui"],
-    filmMatch: ["Moana"],
-    wikiTitle: "Maui (Moana)",
-    color: "#78350f",
-    traits: [
-      "magia",
-      "vuela",
-      "canta",
-      "cabello",
-      "agua",
-      "armas",
-      "monstruo_fantasia",
-    ],
-  },
-  {
-    id: "rapunzel",
-    name: "Rapunzel",
-    apiMatch: ["Rapunzel"],
-    filmMatch: ["Tangled"],
-    wikiTitle: "Rapunzel (Tangled)",
-    color: "#9333ea",
-    traits: [
-      "humano",
-      "mujer",
-      "realeza",
-      "magia",
-      "canta",
-      "cabello",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "flynn",
-    name: "Flynn Rider",
-    apiMatch: ["Flynn Rider"],
-    filmMatch: ["Tangled"],
-    wikiTitle: "Flynn Rider",
-    color: "#0f766e",
-    traits: [
-      "humano",
-      "realeza",
-      "canta",
-      "cabello",
-      "barba",
-      "ropa",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "hercules",
-    name: "Hércules",
-    apiMatch: ["Hercules"],
-    filmMatch: ["Hercules"],
-    wikiTitle: "Hercules (1997 film character)",
-    color: "#c2410c",
-    traits: [
-      "humano",
-      "realeza",
-      "canta",
-      "cabello",
-      "ropa",
-      "armas",
-      "pareja_romantica",
-    ],
-  },
-  {
-    id: "hades",
-    name: "Hades",
-    apiMatch: ["Hades"],
-    filmMatch: ["Hercules"],
-    wikiTitle: "Hades (Disney)",
-    color: "#1e40af",
-    traits: [
-      "villano",
-      "magia",
-      "cabello",
-      "ropa",
-      "piel_color",
-      "monstruo_fantasia",
-    ],
-  },
-  {
-    id: "tarzan",
-    name: "Tarzán",
-    apiMatch: ["Tarzan"],
-    filmMatch: ["Tarzan"],
-    wikiTitle: "Tarzan (1999 film character)",
-    color: "#854d0e",
-    traits: ["humano", "cabello", "pareja_romantica"],
-  },
-  {
-    id: "peterpan",
-    name: "Peter Pan",
-    apiMatch: ["Peter Pan"],
-    filmMatch: ["Peter Pan"],
-    wikiTitle: "Peter Pan (Disney character)",
-    color: "#15803d",
-    traits: [
-      "humano",
-      "clasico",
-      "vuela",
-      "canta",
-      "sombrero",
-      "cabello",
-      "ropa",
-      "armas",
-    ],
-  },
-  {
-    id: "hook",
-    name: "Capitán Garfio",
-    apiMatch: ["Captain Hook"],
-    filmMatch: ["Peter Pan"],
-    wikiTitle: "Captain Hook",
-    color: "#991b1b",
-    traits: [
-      "humano",
-      "villano",
-      "clasico",
-      "sombrero",
-      "cabello",
-      "barba",
-      "agua",
-      "ropa",
-      "armas",
-    ],
-  },
-  {
-    id: "tinkerbell",
-    name: "Campanita",
-    apiMatch: ["Tinker Bell"],
-    filmMatch: ["Peter Pan"],
-    wikiTitle: "Tinker Bell (Disney character)",
-    color: "#65a30d",
-    traits: [
-      "mujer",
-      "clasico",
-      "magia",
-      "vuela",
-      "cabello",
-      "ropa",
-      "monstruo_fantasia",
-      "sidekick",
-    ],
-  },
-  {
-    id: "cruella",
-    name: "Cruella de Vil",
-    apiMatch: ["Cruella De Vil", "Cruella de Vil"],
-    filmMatch: ["One Hundred and One Dalmatians"],
-    excludeFilms: ["2021"],
-    wikiTitle: "Cruella de Vil",
-    color: "#1f2937",
-    traits: ["humano", "mujer", "villano", "clasico", "cabello", "ropa"],
-  },
-  {
-    id: "sulley",
-    name: "Sulley",
-    apiMatch: ["James P. Sullivan", "Sulley", "Sullivan"],
-    filmMatch: ["Monsters, Inc.", "Monsters University"],
-    wikiTitle: "Monsters, Inc.",
-    color: "#0284c7",
-    traits: ["animal", "pixar", "cabello", "piel_color", "monstruo_fantasia"],
-  },
-  {
-    id: "mike",
-    name: "Mike Wazowski",
-    apiMatch: ["Mike Wazowski"],
-    filmMatch: ["Monsters, Inc.", "Monsters University"],
-    wikiTitle: "Mike Wazowski",
-    color: "#16a34a",
-    traits: ["pixar", "piel_color", "monstruo_fantasia", "sidekick"],
-  },
-  {
-    id: "mcqueen",
-    name: "Rayo McQueen",
-    apiMatch: [], // Usa el respaldo de Wikipedia: la imagen de la API está rota.
-    filmMatch: ["Cars", "Cars 2", "Cars 3"],
-    wikiTitle: "Lightning McQueen",
-    color: "#dc2626",
-    traits: ["pixar", "juguete_robot", "piel_color", "pareja_romantica"],
-  },
-  {
-    id: "walle",
-    name: "WALL-E",
-    apiMatch: ["WALL-E"],
-    filmMatch: ["WALL-E"],
-    wikiTitle: "WALL-E (character)",
-    color: "#ca8a04",
-    traits: ["pixar", "juguete_robot", "pareja_romantica"],
-  },
-  {
-    id: "mirabel",
-    name: "Mirabel",
-    apiMatch: ["Mirabel Madrigal"],
-    filmMatch: ["Encanto"],
-    wikiTitle: "Mirabel Madrigal",
-    color: "#0d9488",
-    traits: ["humano", "mujer", "canta", "cabello", "ropa", "gafas_antifaz"],
-  },
-  {
-    id: "mrincredible",
-    name: "Mr. Increíble",
-    apiMatch: ["Mr. Incredible", "Bob Parr"],
-    filmMatch: ["The Incredibles"],
-    wikiTitle: "Mr. Incredible",
-    color: "#b91c1c",
-    traits: [
-      "humano",
-      "pixar",
-      "cabello",
-      "ropa",
-      "gafas_antifaz",
-      "pareja_romantica",
-    ],
-  },
-];
-
-const DISNEY_QUESTIONS = [
-  { id: "q_d_humano", trait: "humano", text: "¿Es humano?" },
-  {
-    id: "q_d_animal",
-    trait: "animal",
-    text: "¿Es un animal o criatura peluda?",
-  },
-  { id: "q_d_mujer", trait: "mujer", text: "¿Es personaje femenino?" },
-  { id: "q_d_villano", trait: "villano", text: "¿Es villano o antagonista?" },
-  {
-    id: "q_d_realeza",
-    trait: "realeza",
-    text: "¿Pertenece a la realeza (príncipe, princesa, rey o reina)?",
-  },
-  {
-    id: "q_d_pixar",
-    trait: "pixar",
-    text: "¿Pertenece a una película de Pixar?",
-  },
-  {
-    id: "q_d_clasico",
-    trait: "clasico",
-    text: "¿Es de un clásico anterior a 1990?",
-  },
-  {
-    id: "q_d_magia",
-    trait: "magia",
-    text: "¿Tiene poderes mágicos o es un ser mágico?",
-  },
-  { id: "q_d_vuela", trait: "vuela", text: "¿Puede volar o flotar?" },
-  {
-    id: "q_d_canta",
-    trait: "canta",
-    text: "¿Canta una canción famosa en su película?",
-  },
-  {
-    id: "q_d_sombrero",
-    trait: "sombrero",
-    text: "¿Usa sombrero, corona, casco o moño en la cabeza?",
-  },
-  {
-    id: "q_d_cabello",
-    trait: "cabello",
-    text: "¿Tiene cabello o melena visible?",
-  },
-  { id: "q_d_barba", trait: "barba", text: "¿Tiene barba o bigote?" },
-  {
-    id: "q_d_agua",
-    trait: "agua",
-    text: "¿Se relaciona con el mar, el agua o el hielo?",
-  },
-  {
-    id: "q_d_armas",
-    trait: "armas",
-    text: "¿Usa armas o herramientas de combate?",
-  },
-  {
-    id: "q_d_juguete",
-    trait: "juguete_robot",
-    text: "¿Es un juguete, robot o vehículo viviente?",
-  },
-  { id: "q_d_ropa", trait: "ropa", text: "¿Usa ropa o vestuario distintivo?" },
-  {
-    id: "q_d_sidekick",
-    trait: "sidekick",
-    text: "¿Es compañero fiel o mascota del protagonista?",
-  },
-  { id: "q_d_gafas", trait: "gafas_antifaz", text: "¿Usa gafas o antifaz?" },
-  {
-    id: "q_d_piel",
-    trait: "piel_color",
-    text: "¿Tiene piel, pelaje o pintura de color fantástico (azul, verde, rojo, morado)?",
-  },
-  {
-    id: "q_d_fantasia",
-    trait: "monstruo_fantasia",
-    text: "¿Es monstruo, alienígena, hada, genio o ser fantástico?",
-  },
-  {
-    id: "q_d_romance",
-    trait: "pareja_romantica",
-    text: "¿Tiene una pareja romántica en su historia?",
-  },
-];
-
-const CATEGORY_SETS = {
-  marvel: {
-    label: "Marvel",
-    logo: "MARVEL",
-    characters: MARVEL_CHARACTERS,
-    questions: MARVEL_QUESTIONS,
-  },
-  disney: {
-    label: "Disney & Pixar",
-    logo: "DISNEY",
-    characters: DISNEY_CHARACTERS,
-    questions: DISNEY_QUESTIONS,
-  },
-};
+const CATEGORY_SETS = Object.fromEntries(THEMES.map((theme) => [theme.id, theme]));
 let activeCategoryId = "marvel";
 let CHARACTERS = CATEGORY_SETS.marvel.characters;
 let QUESTIONS = CATEGORY_SETS.marvel.questions;
 let CHARACTER_COUNT = CHARACTERS.length;
+let categoryButtons = new Map();
+const MARVEL_CHARACTERS = CATEGORY_SETS.marvel.characters;
+const DISNEY_CHARACTERS = CATEGORY_SETS.disney.characters;
 
 // Mapas de URLs primarias y de respaldo
 const characterImages = {};
@@ -1404,13 +184,13 @@ function createFallbackSVGDataUri(char, categoryId = activeCategoryId) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const isDisneyCategory = categoryId === "disney";
+  const fallbackLabel = CATEGORY_SETS[categoryId]?.fallbackLabel;
   const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
           <rect width="120" height="140" fill="${char.color}"/>
           <circle cx="60" cy="56" r="34" fill="#0D1B2A" stroke="#000" stroke-width="4"/>
           <text x="60" y="66" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="30">${initials}</text>
-          ${isDisneyCategory ? `<text x="60" y="108" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="14">DISNEY</text>` : ""}
+          ${fallbackLabel ? `<text x="60" y="108" text-anchor="middle" fill="#F7D117" font-family="sans-serif" font-weight="900" font-size="14">${escapeHtml(fallbackLabel)}</text>` : ""}
           <path d="M18 140 Q60 98 102 140 Z" fill="#0D1B2A" stroke="#000" stroke-width="3"/>
         </svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
@@ -1833,8 +613,7 @@ const dom = {
   waitingScreen: document.getElementById("waiting-screen"),
   gameScreen: document.getElementById("game-screen"),
   inputNickname: document.getElementById("input-nickname"),
-  categoryMarvel: document.getElementById("btn-category-marvel"),
-  categoryDisney: document.getElementById("btn-category-disney"),
+  categorySubmenu: document.getElementById("category-submenu"),
   lobbyBrandMark: document.getElementById("lobby-brand-mark"),
   lobbyCategorySummary: document.getElementById("lobby-category-summary"),
   gameBrandMark: document.getElementById("game-brand-mark"),
@@ -1909,6 +688,142 @@ const dom = {
   btnBackLobby: document.getElementById("btn-back-lobby"),
 };
 
+const QUESTION_TRAIT_ALIASES = {
+  mascara: ["mascara", "casco", "antifaz"],
+  capa: ["capa"],
+  mujer: ["mujer", "femenina", "femenino"],
+  villano: ["villano", "antagonista", "antiheroe", "anti heroe"],
+  vuela: ["volar", "vuela", "flotar", "vuelo"],
+  cabello: ["cabello", "pelo", "melena"],
+  armadura: ["armadura", "metalico", "metalica"],
+  magia: ["magia", "magico", "magica", "hechiceria", "hechicero", "hechicera"],
+  vengador: ["vengador", "vengadores", "avenger", "avengers"],
+  piel_color: ["piel", "pelaje", "colorida", "colorido"],
+  armas: ["arma", "armas", "combate"],
+  barba: ["barba", "bigote"],
+  mutante: ["mutante"],
+  xmen: ["xmen", "x men"],
+  cuatro_fantasticos: ["cuatro fantasticos"],
+  tecnologia: ["tecnologia", "equipo especial"],
+  superfuerza: ["superfuerza"],
+  sanacion: ["sanar", "sanacion", "regenerar"],
+  telepatia: ["telepatia", "telepata"],
+  invisible: ["invisible"],
+  fuego: ["fuego", "llamas"],
+  hielo: ["hielo"],
+  cosmico: ["cosmico", "cosmica"],
+  humano: ["humano"],
+  animal: ["animal", "criatura peluda"],
+  realeza: ["realeza", "principe", "princesa", "rey", "reina"],
+  pixar: ["pixar"],
+  clasico: ["clasico"],
+  canta: ["canta", "cancion"],
+  sombrero: ["sombrero", "corona", "mono"],
+  agua: ["mar", "agua"],
+  juguete_robot: ["juguete", "robot", "vehiculo"],
+  ropa: ["ropa", "vestuario"],
+  sidekick: ["companero", "mascota", "sidekick"],
+  gafas_antifaz: ["gafas", "antifaz"],
+  monstruo_fantasia: ["monstruo", "alienigena", "hada", "genio", "fantastico"],
+  pareja_romantica: ["pareja romantica", "romantica"],
+};
+
+function normalizeQuestionText(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveCustomQuestion(text) {
+  const normalizedText = normalizeQuestionText(text);
+  const matches = [];
+
+  QUESTIONS.forEach((question) => {
+    const aliases = QUESTION_TRAIT_ALIASES[question.trait] || [
+      question.trait.replace(/_/g, " "),
+    ];
+    aliases.forEach((alias) => {
+      const normalizedAlias = normalizeQuestionText(alias);
+      const match = normalizedText.match(
+        new RegExp(`(?:^|\\s)${normalizedAlias}(?:$|\\s)`),
+      );
+      if (match) {
+        matches.push({
+          question,
+          aliasLength: normalizedAlias.length,
+          matchIndex: match.index + match[0].indexOf(normalizedAlias),
+        });
+      }
+    });
+  });
+
+  if (matches.length === 0) return null;
+  const longestMatch = Math.max(...matches.map((match) => match.aliasLength));
+  const bestMatches = matches.filter(
+    (match) => match.aliasLength === longestMatch,
+  );
+  const matchingQuestionIds = new Set(
+    bestMatches.map((match) => match.question.id),
+  );
+  if (matchingQuestionIds.size !== 1) return null;
+
+  const bestMatch = bestMatches[0];
+  const precedingText = normalizedText.slice(0, bestMatch.matchIndex).trim();
+  const isNegated = /(?:^|\s)(?:no|nunca|sin)(?:\s+\w+){0,4}$/.test(
+    precedingText,
+  );
+  return { question: bestMatch.question, isNegated };
+}
+
+function renderCategoryOptions() {
+  categoryButtons = new Map();
+  dom.categorySubmenu.replaceChildren();
+
+  THEMES.forEach((theme) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className =
+      "category-option rounded-lg border-2 px-3 py-2 text-left";
+    button.dataset.category = theme.id;
+    button.setAttribute("aria-pressed", String(theme.id === activeCategoryId));
+
+    const title = document.createElement("span");
+    title.className = "block font-comic text-lg leading-tight";
+    title.textContent = theme.optionLabel || theme.logo;
+
+    const subtitle = document.createElement("span");
+    subtitle.className = "block text-[10px] opacity-80";
+    subtitle.textContent = theme.subtitle || theme.label;
+
+    button.append(title, subtitle);
+    button.addEventListener("click", () => setActiveCategory(theme.id));
+    dom.categorySubmenu.appendChild(button);
+    categoryButtons.set(theme.id, button);
+  });
+}
+
+function getPortraitStatus(theme) {
+  if (theme.portraitProvider === "disney" && disneyPortraitsLoaded) {
+    return `${disneyPortraitCount}/${theme.characters.length} retratos de Disney disponibles`;
+  }
+  if (theme.portraitProvider === "marvel" && marvelPortraitCount) {
+    return `${marvelPortraitCount}/${theme.characters.length} retratos oficiales cargados`;
+  }
+  return "";
+}
+
+function loadCategoryPortraits(theme) {
+  const portraitLoaders = {
+    marvel: loadMarvelPortraits,
+    disney: loadDisneyPortraits,
+  };
+  portraitLoaders[theme.portraitProvider]?.();
+}
+
 function showToast(msg) {
   dom.toast.textContent = msg;
   dom.toast.classList.remove("hidden");
@@ -1923,16 +838,13 @@ function setActiveCategory(categoryId) {
     return false;
   }
 
+  const categoryChanged = categoryId !== activeCategoryId;
   activeCategoryId = categoryId;
   CHARACTERS = category.characters;
   QUESTIONS = category.questions;
   CHARACTER_COUNT = CHARACTERS.length;
   document.body.dataset.category = categoryId;
-  [
-    [dom.categoryMarvel, "marvel"],
-    [dom.categoryDisney, "disney"],
-  ].forEach(([button, id]) => {
-    if (!button) return;
+  categoryButtons.forEach((button, id) => {
     const selected = id === categoryId;
     button.classList.toggle("is-selected", selected);
     button.setAttribute("aria-pressed", String(selected));
@@ -1940,31 +852,16 @@ function setActiveCategory(categoryId) {
   if (dom.godImageCredits) dom.godImageCredits.classList.add("hidden");
   dom.lobbyBrandMark.textContent = category.logo;
   dom.gameBrandMark.textContent = category.logo;
-  dom.lobbyCategorySummary.textContent =
-    categoryId === "disney"
-      ? `${CHARACTER_COUNT} personajes de Disney & Pixar • Multijugador Online & Modo CPU`
-      : `${CHARACTER_COUNT} personajes de Marvel • Multijugador Online & Modo CPU`;
-  dom.questionsTitle.textContent =
-    categoryId === "disney"
-      ? "Preguntas sobre Disney & Pixar:"
-      : "Preguntas de rasgos Marvel:";
-  const portraitStatus =
-    categoryId === "disney"
-      ? disneyPortraitsLoaded
-        ? `${disneyPortraitCount}/${DISNEY_CHARACTERS.length} retratos de Disney disponibles`
-        : ""
-      : marvelPortraitCount
-        ? `${marvelPortraitCount}/${MARVEL_CHARACTERS.length} retratos oficiales cargados`
-        : "";
+  dom.lobbyCategorySummary.textContent = category.summary(CHARACTER_COUNT);
+  dom.questionsTitle.textContent = category.questionsHeading;
+  const portraitStatus = getPortraitStatus(category);
   if (portraitStatus) {
     setIconText(dom.apiStatusText, "check_circle", portraitStatus);
   } else {
     dom.apiStatusText.textContent = "";
   }
 
-  if (categoryId === "disney") {
-    loadDisneyPortraits();
-  }
+  if (categoryChanged) loadCategoryPortraits(category);
   return true;
 }
 
@@ -2014,12 +911,13 @@ function isSelectingSecret() {
 function renderBoard() {
   dom.boardGrid.innerHTML = "";
   const selecting = isSelectingSecret();
-  const cardBackLabel = activeCategoryId === "disney" ? "DISNEY" : "MARVEL";
+  const category = CATEGORY_SETS[activeCategoryId];
+  const cardBackLabel = category.boardLabel;
 
   CHARACTERS.forEach((char) => {
     const isFlipped = game.myFlipped.has(char.id);
     const scene = document.createElement("div");
-    scene.className = `card-scene aspect-[3/4] cursor-pointer select-none ${activeCategoryId === "disney" ? "disney-card-scene" : ""} ${isFlipped ? "is-flipped" : ""}`;
+    scene.className = `card-scene aspect-[3/4] cursor-pointer select-none ${category.cardClass || ""} ${isFlipped ? "is-flipped" : ""}`;
     scene.dataset.id = char.id;
 
     const highlightClass =
@@ -2471,9 +1369,7 @@ function startCpuRound(roundNotice = "") {
   dom.phaseBadge.textContent = "SELECCIÓN";
   dom.setupTitle.textContent = "¡ELIGE TU PERSONAJE SECRETO!";
   dom.setupDesc.textContent =
-    activeCategoryId === "disney"
-      ? `Haz clic en uno de los ${CHARACTER_COUNT} personajes de Disney y Pixar. La CPU elegirá el suyo en secreto.`
-      : `Haz clic en uno de los ${CHARACTER_COUNT} personajes de Marvel. La CPU elegirá el suyo en secreto.`;
+    CATEGORY_SETS[activeCategoryId].setupDescription(CHARACTER_COUNT);
   dom.statusText.textContent =
     roundNotice ||
     'Elige tu personaje secreto en el tablero (o pulsa "Al azar").';
@@ -2594,6 +1490,7 @@ function cpuStartMyTurn() {
   dom.waitingAnswerBox.classList.add("hidden");
   dom.receivedAnswerBox.classList.add("hidden");
   dom.askControls.classList.remove("hidden");
+  dom.customQuestionBox.classList.remove("hidden");
   dom.btnGuessMode.classList.remove("hidden");
   setIconText(dom.btnGuessMode, "ads_click", "¡ADIVINAR PERSONAJE!");
   dom.btnGuessMode.classList.remove("bg-[#E62429]", "text-white");
@@ -2740,13 +1637,14 @@ async function handleCardClick(char) {
   }
 }
 
-async function sendQuestion(text, trait = null, qId = null) {
+async function sendQuestion(text, trait = null, qId = null, isNegated = false) {
   if (!text.trim()) return;
   if (qId) game.myUsedQuestions.add(qId);
 
   if (game.mode === "CPU") {
     if (game.cpuPhase !== "MY_TURN") return;
-    const ans = game.cpuSecret.traits.includes(trait);
+    const hasTrait = game.cpuSecret.traits.includes(trait);
+    const ans = isNegated ? !hasTrait : hasTrait;
     ans ? SoundFX.yes() : SoundFX.no();
     game.cpuHistory.push({ by: "Tú", text, answer: ans });
     renderHistory(game.cpuHistory);
@@ -2759,6 +1657,7 @@ async function sendQuestion(text, trait = null, qId = null) {
       ans ? "bg-emerald-900/60 text-emerald-300" : "bg-red-900/60 text-red-300"
     }`;
     dom.statusText.textContent = `La CPU respondió: ${ans ? "¡SÍ!" : "¡NO!"}. Descarta tarjetas y pulsa "Terminar Turno".`;
+    dom.inputCustomQuestion.value = "";
   } else if (game.mode === "ONLINE" && currentUser) {
     SoundFX.flip();
     const pq = {
@@ -3079,16 +1978,13 @@ function leaveToLobby() {
 /*************************************************************************
  * 11. EVENT LISTENERS
  *************************************************************************/
+renderCategoryOptions();
+setActiveCategory(activeCategoryId);
+loadCategoryPortraits(CATEGORY_SETS[activeCategoryId]);
+
 dom.btnCreateRoom.addEventListener("click", createOnlineRoom);
 dom.btnJoinRoom.addEventListener("click", joinOnlineRoom);
 dom.btnPlayCpu.addEventListener("click", startCpuSeries);
-dom.categoryMarvel.addEventListener("click", () =>
-  setActiveCategory("marvel"),
-);
-if (dom.categoryDisney)
-  dom.categoryDisney.addEventListener("click", () =>
-    setActiveCategory("disney"),
-  );
 dom.btnCancelRoom.addEventListener("click", leaveToLobby);
 dom.btnLeaveGame.addEventListener("click", leaveToLobby);
 dom.btnBackLobby.addEventListener("click", leaveToLobby);
@@ -3138,6 +2034,22 @@ dom.btnAnswerNo.addEventListener("click", () => answerOpponentQuestion(false));
 dom.btnSendCustom.addEventListener("click", () => {
   const txt = dom.inputCustomQuestion.value.trim();
   if (!txt) return;
+  if (game.mode === "CPU") {
+    const resolved = resolveCustomQuestion(txt);
+    if (!resolved) {
+      showToast(
+        "No reconozco ese rasgo. Prueba con uno de los rasgos de las preguntas sugeridas.",
+      );
+      return;
+    }
+    sendQuestion(
+      txt,
+      resolved.question.trait,
+      resolved.question.id,
+      resolved.isNegated,
+    );
+    return;
+  }
   sendQuestion(txt, null, null);
 });
 dom.inputCustomQuestion.addEventListener("keydown", (e) => {
@@ -3151,6 +2063,5 @@ dom.btnMute.addEventListener("click", () => {
 
 // Inicialización al cargar
 window.addEventListener("DOMContentLoaded", () => {
-  loadMarvelPortraits();
   initFirebase();
 });
