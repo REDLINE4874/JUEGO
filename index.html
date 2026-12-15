@@ -34,7 +34,7 @@
           ¿QUIÉN ES QUIÉN?
         </h1>
         <p class="text-xs sm:text-sm text-slate-300 font-semibold">
-          24 Personajes Originales de Cómic • Multijugador Online &amp; Modo CPU
+          48 Personajes de Marvel • Multijugador Online &amp; Modo CPU
         </p>
       </div>
 
@@ -50,6 +50,25 @@
           placeholder="Ej: TonyStark, Wanda99..."
           class="w-full bg-[#152538] text-white font-bold px-3.5 py-2.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none text-sm"
         />
+      </div>
+
+      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
+        <label for="input-round-count" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
+          Número de rondas
+        </label>
+        <input
+          id="input-round-count"
+          type="number"
+          min="1"
+          max="99"
+          step="2"
+          value="3"
+          required
+          class="w-full bg-[#152538] text-white font-bold px-3.5 py-2.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none text-sm"
+        />
+        <p class="text-[11px] text-slate-400">Gana quien consiga más victorias al terminar todas las rondas.</p>
+        <p class="text-[11px] text-slate-400">Elige un número impar entre 1 y 99 para evitar empates.</p>
+        <p class="text-[11px] text-slate-400">Si ambos fallan al adivinar, la ronda se reinicia sin puntos.</p>
       </div>
 
       <!-- Opciones de juego -->
@@ -119,6 +138,7 @@
         </button>
       </div>
 
+      <p id="waiting-round-info" class="text-sm text-[#F7D117] font-semibold"></p>
       <p class="text-xs text-slate-400 animate-pulse">La partida comenzará automáticamente cuando tu rival ingrese...</p>
 
       <button id="btn-cancel-room" class="comic-btn bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-lg">
@@ -149,11 +169,14 @@
         <div class="flex items-center gap-2 flex-wrap">
           <div class="bg-[#152538] px-2.5 py-1 rounded-lg comic-box flex items-center gap-1.5 text-xs">
             <span class="text-slate-300">Tus cartas:</span>
-            <span id="player-active-count" class="font-comic text-xl text-[#F7D117]">24</span>
+            <span id="player-active-count" class="font-comic text-xl text-[#F7D117]">48</span>
           </div>
           <div class="bg-[#152538] px-2.5 py-1 rounded-lg comic-box flex items-center gap-1.5 text-xs">
             <span id="opponent-count-label" class="text-slate-300">Rival:</span>
-            <span id="opponent-active-count" class="font-comic text-xl text-[#E62429]">24</span>
+            <span id="opponent-active-count" class="font-comic text-xl text-[#E62429]">48</span>
+          </div>
+          <div id="round-status" class="bg-[#152538] px-2.5 py-1 rounded-lg comic-box text-xs font-bold text-[#F7D117]">
+            Ronda 1/3 • Tú 0 - 0 Rival
           </div>
           <button id="btn-mute" title="Activar/Silenciar sonido" class="comic-btn bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">
             <span id="mute-icon">🔊</span>
@@ -175,7 +198,7 @@
     <!-- Contenido Principal -->
     <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Tablero de 24 tarjetas -->
+      <!-- Tablero de personajes -->
       <section class="lg:col-span-8 flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#152538] p-3 rounded-xl comic-box">
           <div class="flex items-center gap-2">
@@ -226,7 +249,7 @@
           <div id="panel-setup" class="text-center py-3 space-y-1">
             <p id="setup-title" class="font-comic text-2xl text-[#F7D117]">¡ELIGE TU IDENTIDAD!</p>
             <p id="setup-desc" class="text-xs sm:text-sm text-slate-300">
-              Selecciona a uno de los 24 héroes o villanos del tablero. Tu rival nunca podrá verlo.
+              Selecciona a uno de los 48 héroes o villanos del tablero. Tu rival nunca podrá verlo.
             </p>
           </div>
 
@@ -249,9 +272,6 @@
               <p id="ans-question-text" class="text-xs text-slate-200"></p>
               <p id="ans-badge" class="font-comic text-4xl tracking-wider"></p>
               <div class="flex flex-wrap justify-center gap-2 pt-1">
-                <button id="btn-auto-discard" class="hidden comic-btn bg-sky-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg">
-                  ⚡ Auto-descartar
-                </button>
                 <button id="btn-end-turn" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-4 py-1.5 rounded-lg">
                   Terminar Turno ➔
                 </button>
@@ -342,7 +362,7 @@
       <p class="text-sm text-slate-200">
         ¿Crees que el personaje secreto de tu rival es <strong id="guess-modal-name" class="text-[#F7D117]"></strong>?
       </p>
-      <p class="text-xs text-slate-400">Si aciertas, ¡ganas la partida! Si fallas, esta tarjeta se descartará y pasará el turno.</p>
+      <p class="text-xs text-slate-400">Si aciertas, ganas la ronda. Si fallas, la tarjeta se descarta y pasa el turno. Si ambos fallan, la ronda se reinicia sin puntos.</p>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <button id="btn-cancel-guess" class="comic-btn bg-slate-700 text-white font-bold py-2 rounded-xl text-sm">
           Cancelar
@@ -375,7 +395,7 @@
 
       <div class="grid grid-cols-2 gap-3 pt-2">
         <button id="btn-rematch" class="comic-btn bg-[#F7D117] text-black font-comic text-2xl py-2 rounded-xl">
-          🔄 REVANCHA
+          SIGUIENTE RONDA
         </button>
         <button id="btn-back-lobby" class="comic-btn bg-slate-700 text-white font-bold text-sm py-2 rounded-xl">
           Volver al Lobby

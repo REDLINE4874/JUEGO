@@ -93,33 +93,57 @@
     })();
 
     /*************************************************************************
-     * 3. 24 PERSONAJES DE MARVEL + CARGA DE IMÁGENES ORIGINALES + SVG FALLBACK
+     * 3. 48 PERSONAJES DE MARVEL + CARGA DE IMÁGENES ORIGINALES + SVG FALLBACK
      *************************************************************************/
     const CHARACTERS = [
-      { id: 'spiderman',     name: 'Spider-Man',      apiMatch: ['spider-man'],          color: '#E62429', traits: ['mascara', 'vengador'] },
-      { id: 'ironman',       name: 'Iron Man',        apiMatch: ['iron man'],            color: '#b91c1c', traits: ['mascara', 'armadura', 'vuela', 'vengador'] },
-      { id: 'captainamerica',name: 'Captain America', apiMatch: ['captain america'],     color: '#1d4ed8', traits: ['mascara', 'vengador', 'armas'] },
-      { id: 'thor',          name: 'Thor',            apiMatch: ['thor'],                color: '#0284c7', traits: ['capa', 'cabello', 'vuela', 'vengador', 'armas', 'barba'] },
-      { id: 'hulk',          name: 'Hulk',            apiMatch: ['hulk'],                color: '#16a34a', traits: ['cabello', 'vengador', 'piel_color'] },
+      { id: 'spiderman',     name: 'Spider-Man',      apiMatch: ['spider-man'],          color: '#E62429', traits: ['mascara', 'vengador', 'superfuerza'] },
+      { id: 'ironman',       name: 'Iron Man',        apiMatch: ['iron man'],            color: '#b91c1c', traits: ['mascara', 'armadura', 'vuela', 'vengador', 'tecnologia'] },
+      { id: 'captainamerica',name: 'Captain America', apiMatch: ['captain america'],     color: '#1d4ed8', traits: ['mascara', 'vengador', 'armas', 'superfuerza', 'tecnologia'] },
+      { id: 'thor',          name: 'Thor',            apiMatch: ['thor'],                color: '#0284c7', traits: ['capa', 'cabello', 'vuela', 'vengador', 'armas', 'barba', 'superfuerza', 'cosmico'] },
+      { id: 'hulk',          name: 'Hulk',            apiMatch: ['hulk'],                color: '#16a34a', traits: ['cabello', 'vengador', 'piel_color', 'superfuerza'] },
       { id: 'blackwidow',    name: 'Black Widow',     apiMatch: ['black widow'],         color: '#991b1b', traits: ['mujer', 'cabello', 'vengador', 'armas'] },
       { id: 'doctorstrange', name: 'Doctor Strange',  apiMatch: ['doctor strange'],      color: '#4338ca', traits: ['capa', 'cabello', 'vuela', 'magia', 'vengador', 'barba'] },
-      { id: 'blackpanther',  name: 'Black Panther',   apiMatch: ['black panther'],       color: '#312e81', traits: ['mascara', 'armadura', 'vengador', 'armas'] },
+      { id: 'blackpanther',  name: 'Black Panther',   apiMatch: ['black panther'],       color: '#312e81', traits: ['mascara', 'armadura', 'vengador', 'armas', 'tecnologia'] },
       { id: 'scarletwitch',  name: 'Scarlet Witch',   apiMatch: ['scarlet witch'],       color: '#be123c', traits: ['mujer', 'cabello', 'vuela', 'magia', 'vengador'] },
-      { id: 'captainmarvel', name: 'Captain Marvel',  apiId: 157, apiMatch: ['captain marvel'], color: '#1e40af', traits: ['mujer', 'cabello', 'vuela', 'magia', 'vengador'] },
-      { id: 'wolverine',     name: 'Wolverine',       apiMatch: ['wolverine'],           color: '#ca8a04', traits: ['cabello', 'armas', 'barba'] },
-      { id: 'deadpool',      name: 'Deadpool',        apiMatch: ['deadpool'],            color: '#dc2626', traits: ['mascara', 'villano', 'armas'] },
-      { id: 'storm',         name: 'Storm',           apiMatch: ['storm'],               color: '#475569', traits: ['mujer', 'capa', 'cabello', 'vuela', 'magia'] },
-      { id: 'magneto',       name: 'Magneto',         apiMatch: ['magneto'],             color: '#7e22ce', traits: ['mascara', 'capa', 'villano', 'vuela', 'magia'] },
+      { id: 'captainmarvel', name: 'Captain Marvel',  apiId: 157, apiMatch: ['captain marvel'], color: '#1e40af', traits: ['mujer', 'cabello', 'vuela', 'magia', 'vengador', 'cosmico'] },
+      { id: 'wolverine',     name: 'Wolverine',       apiMatch: ['wolverine'],           color: '#ca8a04', traits: ['cabello', 'armas', 'barba', 'mutante', 'sanacion', 'superfuerza'] },
+      { id: 'deadpool',      name: 'Deadpool',        apiMatch: ['deadpool'],            color: '#dc2626', traits: ['mascara', 'villano', 'armas', 'sanacion'] },
+      { id: 'storm',         name: 'Storm',           apiMatch: ['storm'],               color: '#475569', traits: ['mujer', 'capa', 'cabello', 'vuela', 'magia', 'mutante', 'xmen'] },
+      { id: 'magneto',       name: 'Magneto',         apiMatch: ['magneto'],             color: '#7e22ce', traits: ['mascara', 'capa', 'villano', 'vuela', 'magia', 'mutante', 'xmen'] },
       { id: 'loki',          name: 'Loki',            apiMatch: ['loki'],                color: '#15803d', traits: ['mascara', 'capa', 'villano', 'cabello', 'magia'] },
-      { id: 'thanos',        name: 'Thanos',          apiMatch: ['thanos'],              color: '#6b21a8', traits: ['villano', 'armadura', 'magia', 'piel_color'] },
-      { id: 'groot',         name: 'Groot',           apiMatch: ['groot'],               color: '#78350f', traits: ['piel_color'] },
-      { id: 'rocketraccoon', name: 'Rocket Raccoon',  apiMatch: ['rocket raccoon'],      color: '#c2410c', traits: ['piel_color', 'armas'] },
-      { id: 'gamora',        name: 'Gamora',          apiMatch: ['gamora'],              color: '#15803d', traits: ['mujer', 'cabello', 'piel_color', 'armas'] },
-      { id: 'venom',         name: 'Venom',           apiMatch: ['venom'],               color: '#111827', traits: ['mascara', 'villano', 'piel_color'] },
-      { id: 'daredevil',     name: 'Daredevil',       apiMatch: ['daredevil'],           color: '#991b1b', traits: ['mascara', 'armas'] },
+      { id: 'thanos',        name: 'Thanos',          apiMatch: ['thanos'],               color: '#6b21a8', traits: ['villano', 'armadura', 'magia', 'piel_color', 'superfuerza', 'cosmico'] },
+      { id: 'groot',         name: 'Groot',           apiMatch: ['groot'],                color: '#78350f', traits: ['piel_color', 'superfuerza', 'cosmico'] },
+      { id: 'rocketraccoon', name: 'Rocket Raccoon',  apiMatch: ['rocket raccoon'],      color: '#c2410c', traits: ['piel_color', 'armas', 'tecnologia', 'cosmico'] },
+      { id: 'gamora',        name: 'Gamora',          apiMatch: ['gamora'],              color: '#15803d', traits: ['mujer', 'cabello', 'piel_color', 'armas', 'cosmico', 'superfuerza'] },
+      { id: 'venom',         name: 'Venom',           apiMatch: ['venom'],               color: '#111827', traits: ['mascara', 'villano', 'piel_color', 'superfuerza', 'sanacion'] },
+      { id: 'daredevil',     name: 'Daredevil',       apiMatch: ['daredevil'],           color: '#991b1b', traits: ['mascara', 'armas', 'superfuerza'] },
       { id: 'vision',        name: 'Vision',          apiMatch: ['vision'],              color: '#0f766e', traits: ['capa', 'vuela', 'vengador', 'piel_color', 'armadura'] },
       { id: 'hawkeye',       name: 'Hawkeye',         apiMatch: ['hawkeye'],             color: '#581c87', traits: ['cabello', 'vengador', 'armas'] },
-      { id: 'antman',        name: 'Ant-Man',         apiMatch: ['ant-man'],             color: '#b91c1c', traits: ['mascara', 'armadura', 'vengador'] }
+      { id: 'antman',        name: 'Ant-Man',         apiMatch: ['ant-man'],             color: '#b91c1c', traits: ['mascara', 'armadura', 'vengador', 'tecnologia'] },
+      { id: 'jeangrey',      name: 'Jean Grey',       apiMatch: ['jean grey'],            color: '#ea580c', traits: ['mujer', 'cabello', 'mutante', 'xmen', 'telepatia', 'vuela'] },
+      { id: 'cyclops',       name: 'Cyclops',         apiMatch: ['cyclops'],              color: '#dc2626', traits: ['mascara', 'mutante', 'xmen', 'armas'] },
+      { id: 'beast',         name: 'Beast',           apiMatch: ['beast'],                color: '#2563eb', traits: ['cabello', 'mutante', 'xmen', 'superfuerza'] },
+      { id: 'nightcrawler',  name: 'Nightcrawler',    apiMatch: ['nightcrawler'],        color: '#7c3aed', traits: ['mutante', 'xmen', 'piel_color'] },
+      { id: 'rogue',         name: 'Rogue',           apiMatch: ['rogue'],                color: '#16a34a', traits: ['mujer', 'cabello', 'mutante', 'xmen', 'vuela', 'superfuerza'] },
+      { id: 'colossus',      name: 'Colossus',        apiMatch: ['colossus'],             color: '#64748b', traits: ['mutante', 'xmen', 'armadura', 'superfuerza'] },
+      { id: 'iceman',        name: 'Iceman',          apiMatch: ['iceman'],               color: '#38bdf8', traits: ['mutante', 'xmen', 'hielo'] },
+      { id: 'professorx',    name: 'Professor X',     apiMatch: ['professor x'],          color: '#f59e0b', traits: ['mutante', 'xmen', 'telepatia'] },
+      { id: 'invisiblewoman',name: 'Invisible Woman', apiMatch: ['invisible woman'],     color: '#0ea5e9', traits: ['mujer', 'cuatro_fantasticos', 'invisible'] },
+      { id: 'humantorch',    name: 'Human Torch',     apiMatch: ['human torch'],          color: '#f97316', traits: ['cuatro_fantasticos', 'vuela', 'fuego'] },
+      { id: 'thing',         name: 'The Thing',       apiMatch: ['thing'],                color: '#b45309', traits: ['cuatro_fantasticos', 'superfuerza', 'piel_color'] },
+      { id: 'misterfantastic',name: 'Mister Fantastic',apiMatch: ['mister fantastic'],    color: '#2563eb', traits: ['cuatro_fantasticos', 'tecnologia'] },
+      { id: 'lukecage',      name: 'Luke Cage',       apiMatch: ['luke cage'],            color: '#ca8a04', traits: ['cabello', 'superfuerza'] },
+      { id: 'jessicajones',  name: 'Jessica Jones',   apiMatch: ['jessica jones'],        color: '#7e22ce', traits: ['mujer', 'cabello', 'superfuerza'] },
+      { id: 'punisher',      name: 'Punisher',        apiMatch: ['punisher'],             color: '#475569', traits: ['cabello', 'villano', 'armas'] },
+      { id: 'moonknight',    name: 'Moon Knight',     apiMatch: ['moon knight'],          color: '#94a3b8', traits: ['mascara', 'villano', 'armas'] },
+      { id: 'blade',         name: 'Blade',           apiMatch: ['blade'],                color: '#1f2937', traits: ['cabello', 'villano', 'armas', 'sanacion'] },
+      { id: 'shehulk',       name: 'She-Hulk',        apiMatch: ['she-hulk'],             color: '#16a34a', traits: ['mujer', 'cabello', 'superfuerza'] },
+      { id: 'falcon',        name: 'Falcon',           apiMatch: ['falcon'],              color: '#b91c1c', traits: ['mascara', 'vengador', 'vuela', 'tecnologia'] },
+      { id: 'wintersoldier', name: 'Winter Soldier',  apiMatch: ['winter soldier'],      color: '#475569', traits: ['cabello', 'vengador', 'armas', 'tecnologia'] },
+      { id: 'warmachine',    name: 'War Machine',     apiMatch: ['war machine'],          color: '#64748b', traits: ['mascara', 'armadura', 'vengador', 'vuela', 'tecnologia'] },
+      { id: 'ultron',        name: 'Ultron',          apiMatch: ['ultron'],               color: '#dc2626', traits: ['villano', 'armadura', 'vuela', 'tecnologia', 'superfuerza'] },
+      { id: 'greengoblin',   name: 'Green Goblin',    apiMatch: ['green goblin'],         color: '#16a34a', traits: ['mascara', 'villano', 'vuela', 'tecnologia'] },
+      { id: 'doctoroctopus', name: 'Doctor Octopus',  apiMatch: ['doctor octopus'],       color: '#ea580c', traits: ['cabello', 'villano', 'tecnologia', 'superfuerza'] }
     ];
 
     const QUESTIONS = [
@@ -134,8 +158,21 @@
       { id: 'q_vengador',  trait: 'vengador',   text: '¿Pertenece a los Vengadores?' },
       { id: 'q_piel',      trait: 'piel_color', text: '¿Es de piel no humana o colorida?' },
       { id: 'q_armas',     trait: 'armas',      text: '¿Usa armas de combate?' },
-      { id: 'q_barba',     trait: 'barba',      text: '¿Tiene barba o vello facial?' }
+      { id: 'q_barba',     trait: 'barba',      text: '¿Tiene barba o vello facial?' },
+      { id: 'q_mutante',   trait: 'mutante',    text: '¿Es mutante?' },
+      { id: 'q_xmen',      trait: 'xmen',       text: '¿Pertenece a los X-Men?' },
+      { id: 'q_fantasticos',trait: 'cuatro_fantasticos',text: '¿Pertenece a los Cuatro Fantásticos?' },
+      { id: 'q_tech',      trait: 'tecnologia', text: '¿Depende de tecnología o equipo especial?' },
+      { id: 'q_fuerza',    trait: 'superfuerza',text: '¿Tiene superfuerza?' },
+      { id: 'q_sanacion',  trait: 'sanacion',   text: '¿Puede sanar rápidamente?' },
+      { id: 'q_telepatia', trait: 'telepatia',  text: '¿Tiene poderes telepáticos?' },
+      { id: 'q_invisible', trait: 'invisible',  text: '¿Puede volverse invisible?' },
+      { id: 'q_fuego',     trait: 'fuego',      text: '¿Controla o produce fuego?' },
+      { id: 'q_hielo',     trait: 'hielo',      text: '¿Controla el hielo?' },
+      { id: 'q_cosmico',   trait: 'cosmico',    text: '¿Tiene origen o poderes cósmicos?' }
     ];
+
+    const CHARACTER_COUNT = CHARACTERS.length;
 
     // Mapa de URLs cargadas desde Superhero API
     const characterImages = {};
@@ -180,7 +217,7 @@
             matched++;
           }
         });
-        dom.apiStatusText.textContent = `✅ ${matched}/24 retratos oficiales cargados`;
+        dom.apiStatusText.textContent = `✅ ${matched}/${CHARACTER_COUNT} retratos oficiales cargados`;
       } catch (err) {
         console.warn('No se pudo cargar Superhero API, usando SVG de respaldo:', err);
         dom.apiStatusText.textContent = '🎨 Usando retratos cómic de respaldo';
@@ -204,11 +241,15 @@
       cpuCandidates: [],
       myUsedQuestions: new Set(),
       cpuUsedQuestions: new Set(),
-      cpuPhase: 'SELECT', // 'SELECT' | 'MY_TURN' | 'CPU_TURN' | 'GAME_OVER'
-      lastAskedTrait: null,
-      lastAskedAnswer: null,
+      cpuPhase: 'SELECT', // 'SELECT' | 'MY_TURN' | 'CPU_TURN' | 'ROUND_OVER' | 'SERIES_OVER'
       currentCpuQ: null,
       turnNumber: 0,
+      roundLimit: 3,
+      roundNumber: 1,
+      playerRoundWins: 0,
+      opponentRoundWins: 0,
+      playerMissedGuess: false,
+      opponentMissedGuess: false,
       // Último snapshot online
       roomData: null,
       lastNotifiedEventId: null
@@ -223,6 +264,7 @@
       waitingScreen: document.getElementById('waiting-screen'),
       gameScreen: document.getElementById('game-screen'),
       inputNickname: document.getElementById('input-nickname'),
+      inputRoundCount: document.getElementById('input-round-count'),
       inputRoomCode: document.getElementById('input-room-code'),
       btnCreateRoom: document.getElementById('btn-create-room'),
       btnJoinRoom: document.getElementById('btn-join-room'),
@@ -230,12 +272,14 @@
       apiStatusText: document.getElementById('api-status-text'),
       firebaseStatusText: document.getElementById('firebase-status-text'),
       waitingRoomCode: document.getElementById('waiting-room-code'),
+      waitingRoundInfo: document.getElementById('waiting-round-info'),
       btnCopyCode: document.getElementById('btn-copy-code'),
       btnCancelRoom: document.getElementById('btn-cancel-room'),
       headerModeLabel: document.getElementById('header-mode-label'),
       playerActiveCount: document.getElementById('player-active-count'),
       opponentCountLabel: document.getElementById('opponent-count-label'),
       opponentActiveCount: document.getElementById('opponent-active-count'),
+      roundStatus: document.getElementById('round-status'),
       btnMute: document.getElementById('btn-mute'),
       muteIcon: document.getElementById('mute-icon'),
       btnLeaveGame: document.getElementById('btn-leave-game'),
@@ -257,7 +301,6 @@
       receivedAnswerBox: document.getElementById('received-answer-box'),
       ansQuestionText: document.getElementById('ans-question-text'),
       ansBadge: document.getElementById('ans-badge'),
-      btnAutoDiscard: document.getElementById('btn-auto-discard'),
       btnEndTurn: document.getElementById('btn-end-turn'),
       askControls: document.getElementById('ask-controls'),
       customQuestionBox: document.getElementById('custom-question-box'),
@@ -302,6 +345,19 @@
       dom.lobbyScreen.classList.toggle('hidden', name !== 'LOBBY');
       dom.waitingScreen.classList.toggle('hidden', name !== 'WAITING');
       dom.gameScreen.classList.toggle('hidden', name !== 'GAME');
+    }
+
+    function renderRoundStatus(round, limit, playerWins, opponentWins, opponentName) {
+      dom.roundStatus.textContent = `Ronda ${round}/${limit} • Tú ${playerWins} - ${opponentWins} ${opponentName}`;
+    }
+
+    function getSelectedRoundLimit() {
+      if (!dom.inputRoundCount.checkValidity()) {
+        showToast('Elige un número impar de rondas entre 1 y 99.');
+        dom.inputRoundCount.focus();
+        return null;
+      }
+      return dom.inputRoundCount.valueAsNumber;
     }
 
     /*************************************************************************
@@ -428,25 +484,36 @@
         showToast('El modo online no está disponible. Prueba el modo VS CPU.');
         return;
       }
+      const roundLimit = getSelectedRoundLimit();
+      if (roundLimit === null) return;
       game.nickname = dom.inputNickname.value.trim() || 'Jugador 1';
       const code = generateRoomCode();
       game.mode = 'ONLINE';
       game.roomCode = code;
       game.myRole = 'p1';
+      game.roomData = null;
+      game.roundLimit = roundLimit;
       resetLocalBoardState();
 
       try {
         await setDoc(getRoomRef(code), {
           code,
-          status: 'WAITING', // WAITING | SELECTING | PLAYING | GAME_OVER
+          status: 'WAITING', // WAITING | SELECTING | PLAYING | ROUND_OVER | SERIES_OVER
+          roundLimit: game.roundLimit,
+          roundNumber: 1,
+          p1RoundWins: 0,
+          p2RoundWins: 0,
+          p1MissedGuess: false,
+          p2MissedGuess: false,
+          roundNotice: '',
           p1Uid: currentUser.uid,
           p1Name: game.nickname,
           p1Secret: null,
-          p1ActiveCount: 24,
+          p1ActiveCount: CHARACTER_COUNT,
           p2Uid: null,
           p2Name: null,
           p2Secret: null,
-          p2ActiveCount: 24,
+          p2ActiveCount: CHARACTER_COUNT,
           turn: 'p1',
           turnNumber: 1,
           pendingQuestion: null, // { id, text, trait, byRole, byName, answer: null | true | false }
@@ -456,6 +523,7 @@
         });
 
         dom.waitingRoomCode.textContent = code;
+        dom.waitingRoundInfo.textContent = `Se jugarán ${game.roundLimit} rondas; gana quien obtenga más victorias.`;
         showScreen('WAITING');
         subscribeToRoom(code);
       } catch (err) {
@@ -491,6 +559,7 @@
         game.mode = 'ONLINE';
         game.roomCode = code;
         game.myRole = 'p2';
+        game.roomData = null;
         resetLocalBoardState();
 
         await updateDoc(getRoomRef(code), {
@@ -513,8 +582,9 @@
         (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
+          const previousRoomData = game.roomData;
           game.roomData = data;
-          syncOnlineUI(data);
+          syncOnlineUI(data, previousRoomData);
         },
         (err) => {
           console.error('Error onSnapshot:', err);
@@ -523,7 +593,7 @@
       );
     }
 
-    function syncOnlineUI(data) {
+    function syncOnlineUI(data, previousRoomData) {
       if (data.status === 'WAITING') {
         showScreen('WAITING');
         return;
@@ -537,17 +607,25 @@
 
       dom.headerModeLabel.textContent = `Sala ${data.code} • vs ${oppName}`;
       dom.opponentCountLabel.textContent = `${oppName}:`;
-      dom.opponentActiveCount.textContent = data[oppRole + 'ActiveCount'] ?? 24;
+      dom.opponentActiveCount.textContent = data[oppRole + 'ActiveCount'] ?? CHARACTER_COUNT;
       dom.turnCounter.textContent = `Turno ${data.turnNumber || 1}`;
       dom.customQuestionBox.classList.remove('hidden');
+      renderRoundStatus(
+        data.roundNumber || 1,
+        data.roundLimit || 3,
+        data[game.myRole + 'RoundWins'] || 0,
+        data[oppRole + 'RoundWins'] || 0,
+        oppName
+      );
 
       // Renderizar mi carta secreta
       const mySecretChar = CHARACTERS.find(c => c.id === mySecretId) || null;
       renderMySecretCard(mySecretChar);
       renderHistory(data.history || []);
 
-      // Si se reinició por revancha, limpiar tablero local
-      if (data.status === 'SELECTING' && !mySecretId && game.myFlipped.size > 0) {
+      if (data.status === 'SELECTING' && !mySecretId &&
+          (previousRoomData?.status !== 'SELECTING' ||
+            previousRoomData.roundNumber !== data.roundNumber)) {
         resetLocalBoardState();
       }
 
@@ -564,7 +642,7 @@
           dom.btnRandomPick.classList.remove('hidden');
           dom.setupTitle.textContent = '¡ELIGE TU PERSONAJE SECRETO!';
           dom.setupDesc.textContent = 'Haz clic en cualquier tarjeta del tablero. Tu rival no podrá verlo.';
-          dom.statusText.textContent = 'Elige tu personaje secreto en el tablero.';
+          dom.statusText.textContent = data.roundNotice || 'Elige tu personaje secreto en el tablero.';
         } else {
           dom.btnRandomPick.classList.add('hidden');
           dom.setupTitle.textContent = '⏳ ESPERANDO AL RIVAL...';
@@ -618,15 +696,6 @@
             dom.receivedAnswerBox.className = `p-3 rounded-xl border-2 border-black text-center space-y-2 ${
               pq.answer ? 'bg-emerald-900/60 text-emerald-300' : 'bg-red-900/60 text-red-300'
             }`;
-            if (pq.trait) {
-              dom.btnAutoDiscard.classList.remove('hidden');
-              dom.btnAutoDiscard.disabled = false;
-              dom.btnAutoDiscard.textContent = '⚡ Auto-descartar';
-              game.lastAskedTrait = pq.trait;
-              game.lastAskedAnswer = pq.answer;
-            } else {
-              dom.btnAutoDiscard.classList.add('hidden');
-            }
             dom.statusText.textContent = `${oppName} respondió: ${pq.answer ? '¡SÍ!' : '¡NO!'}. Descarta tarjetas y pulsa "Terminar Turno".`;
           }
         } else {
@@ -661,18 +730,34 @@
         return;
       }
 
-      // FASE: FIN DE PARTIDA
-      if (data.status === 'GAME_OVER') {
-        const iWon = data.winnerRole === game.myRole;
+      if (data.status === 'ROUND_OVER' || data.status === 'SERIES_OVER' || data.status === 'GAME_OVER') {
+        const seriesOver = data.status !== 'ROUND_OVER';
+        const iWon = seriesOver
+          ? data.winnerRole === game.myRole
+          : data.roundWinnerRole === game.myRole;
+        dom.btnRematch.textContent = seriesOver ? 'NUEVA SERIE' : 'SIGUIENTE RONDA';
+        const message = seriesOver
+          ? data.winReason
+          : `${data.winReason} Pulsa “Siguiente ronda” para continuar.`;
         const oppSecretChar = CHARACTERS.find(c => c.id === oppSecretId);
-        showEndgameModal(iWon, data.winReason, mySecretChar, oppSecretChar);
+        showEndgameModal(iWon, message, mySecretChar, oppSecretChar);
       }
     }
 
     /*************************************************************************
      * 8. MODO 1 JUGADOR VS CPU
      *************************************************************************/
-    function startCpuMode() {
+    function startCpuSeries() {
+      const roundLimit = getSelectedRoundLimit();
+      if (roundLimit === null) return;
+      game.roundLimit = roundLimit;
+      game.roundNumber = 1;
+      game.playerRoundWins = 0;
+      game.opponentRoundWins = 0;
+      startCpuRound();
+    }
+
+    function startCpuRound(roundNotice = '') {
       game.mode = 'CPU';
       game.nickname = dom.inputNickname.value.trim() || 'Tú';
       game.myRole = 'p1';
@@ -682,10 +767,13 @@
       game.cpuSecret = null;
       game.cpuCandidates = CHARACTERS.map(c => c.id);
       game.turnNumber = 0;
+      game.playerMissedGuess = false;
+      game.opponentMissedGuess = false;
 
       dom.headerModeLabel.textContent = '1 Jugador vs CPU (IA)';
       dom.opponentCountLabel.textContent = 'CPU:';
-      dom.opponentActiveCount.textContent = '24';
+      dom.opponentActiveCount.textContent = CHARACTER_COUNT;
+      renderRoundStatus(game.roundNumber, game.roundLimit, game.playerRoundWins, game.opponentRoundWins, 'CPU');
       dom.turnCounter.textContent = 'Turno 0';
       dom.customQuestionBox.classList.add('hidden');
       dom.endgameModal.classList.add('hidden');
@@ -696,8 +784,9 @@
       dom.btnGuessMode.classList.add('hidden');
       dom.phaseBadge.textContent = 'SELECCIÓN';
       dom.setupTitle.textContent = '¡ELIGE TU PERSONAJE SECRETO!';
-      dom.setupDesc.textContent = 'Haz clic en uno de los 24 personajes de Marvel. La CPU elegirá el suyo en secreto.';
-      dom.statusText.textContent = 'Elige tu personaje secreto en el tablero (o pulsa "Al azar").';
+      dom.setupDesc.textContent = `Haz clic en uno de los ${CHARACTER_COUNT} personajes de Marvel. La CPU elegirá el suyo en secreto.`;
+      dom.statusText.textContent = roundNotice || 'Elige tu personaje secreto en el tablero (o pulsa "Al azar").';
+      dom.btnRematch.textContent = 'SIGUIENTE RONDA';
 
       renderMySecretCard(null);
       renderHistory([]);
@@ -705,11 +794,47 @@
       renderBoard();
     }
 
+    function finishCpuRound(playerWon, reason) {
+      if (playerWon) {
+        game.playerRoundWins++;
+      } else {
+        game.opponentRoundWins++;
+      }
+
+      const seriesOver = game.roundNumber >= game.roundLimit;
+      const seriesWon = game.playerRoundWins > game.opponentRoundWins;
+      game.cpuPhase = seriesOver ? 'SERIES_OVER' : 'ROUND_OVER';
+      dom.btnRematch.textContent = seriesOver ? 'NUEVA SERIE' : 'SIGUIENTE RONDA';
+      renderRoundStatus(game.roundNumber, game.roundLimit, game.playerRoundWins, game.opponentRoundWins, 'CPU');
+
+      const message = seriesOver
+        ? `${seriesWon ? '¡Ganaste la serie!' : 'La CPU ganó la serie.'} ${reason} Marcador final: Tú ${game.playerRoundWins} - ${game.opponentRoundWins} CPU.`
+        : `${reason} Ronda ${game.roundNumber} de ${game.roundLimit}. Marcador: Tú ${game.playerRoundWins} - ${game.opponentRoundWins} CPU.`;
+      showEndgameModal(seriesOver ? seriesWon : playerWon, message, game.mySecret, game.cpuSecret);
+    }
+
+    function restartCpuRound() {
+      showToast('Ambos fallaron al adivinar. La ronda se reinicia sin sumar puntos.');
+      startCpuRound('Ambos fallaron al adivinar; elige un nuevo personaje para repetir esta ronda.');
+    }
+
+    function handleCpuFailedGuess(guessedChar) {
+      game.opponentMissedGuess = true;
+      game.cpuHistory.push({ by: 'CPU', text: `Intentó adivinar: ¿Eras ${guessedChar.name}?`, answer: false });
+      renderHistory(game.cpuHistory);
+
+      if (game.playerMissedGuess) {
+        restartCpuRound();
+        return;
+      }
+
+      showToast(`La CPU falló con ${guessedChar.name}. La ronda continúa.`);
+      cpuStartMyTurn();
+    }
+
     function cpuStartMyTurn() {
       game.cpuPhase = 'MY_TURN';
       game.guessMode = false;
-      game.lastAskedTrait = null;
-      game.lastAskedAnswer = null;
 
       dom.phaseBadge.textContent = 'TU TURNO';
       dom.panelOpponentTurn.classList.add('hidden');
@@ -744,12 +869,11 @@
         const guessChar = CHARACTERS.find(c => c.id === guessId);
         const cpuWon = guessChar.id === game.mySecret.id;
         setTimeout(() => {
-          showEndgameModal(
-            !cpuWon,
-            cpuWon ? `¡La CPU dedujo que tu personaje secreto era ${guessChar.name}!` : `La CPU arriesgó con ${guessChar.name} y falló. ¡Ganaste!`,
-            game.mySecret,
-            game.cpuSecret
-          );
+          if (cpuWon) {
+            finishCpuRound(false, `La CPU dedujo que tu personaje era ${guessChar.name}.`);
+          } else {
+            handleCpuFailedGuess(guessChar);
+          }
         }, 600);
         return;
       }
@@ -778,12 +902,11 @@
         const pickChar = CHARACTERS.find(c => c.id === pickId);
         const cpuWon = pickChar.id === game.mySecret.id;
         setTimeout(() => {
-          showEndgameModal(
-            !cpuWon,
-            cpuWon ? `¡La CPU se arriesgó y adivinó que eras ${pickChar.name}!` : `La CPU se arriesgó con ${pickChar.name} y falló. ¡Victoria!`,
-            game.mySecret,
-            game.cpuSecret
-          );
+          if (cpuWon) {
+            finishCpuRound(false, `La CPU acertó: eras ${pickChar.name}.`);
+          } else {
+            handleCpuFailedGuess(pickChar);
+          }
         }, 600);
         return;
       }
@@ -806,8 +929,6 @@
       game.cpuUsedQuestions = new Set();
       game.guessMode = false;
       game.pendingGuessChar = null;
-      game.lastAskedTrait = null;
-      game.lastAskedAnswer = null;
       game.cpuHistory = [];
     }
 
@@ -872,9 +993,6 @@
         if (game.cpuPhase !== 'MY_TURN') return;
         const ans = game.cpuSecret.traits.includes(trait);
         ans ? SoundFX.yes() : SoundFX.no();
-        game.lastAskedTrait = trait;
-        game.lastAskedAnswer = ans;
-
         game.cpuHistory.push({ by: 'Tú', text, answer: ans });
         renderHistory(game.cpuHistory);
 
@@ -885,16 +1003,12 @@
         dom.receivedAnswerBox.className = `p-3 rounded-xl border-2 border-black text-center space-y-2 ${
           ans ? 'bg-emerald-900/60 text-emerald-300' : 'bg-red-900/60 text-red-300'
         }`;
-        dom.btnAutoDiscard.classList.remove('hidden');
-        dom.btnAutoDiscard.disabled = false;
-        dom.btnAutoDiscard.textContent = '⚡ Auto-descartar';
         dom.statusText.textContent = `La CPU respondió: ${ans ? '¡SÍ!' : '¡NO!'}. Descarta tarjetas y pulsa "Terminar Turno".`;
       } else if (game.mode === 'ONLINE' && currentUser) {
         SoundFX.flip();
         const pq = {
           id: Date.now().toString(),
           text: text.trim(),
-          trait: trait || null,
           byRole: game.myRole,
           byName: game.nickname,
           answer: null
@@ -953,27 +1067,50 @@
       }
     }
 
-    function autoDiscardCards() {
-      if (!game.lastAskedTrait || game.lastAskedAnswer === null) return;
-      let count = 0;
-      CHARACTERS.forEach(char => {
-        const hasTrait = char.traits.includes(game.lastAskedTrait);
-        if (hasTrait !== game.lastAskedAnswer && !game.myFlipped.has(char.id)) {
-          game.myFlipped.add(char.id);
-          count++;
-        }
-      });
-      if (count > 0) SoundFX.flip();
-      dom.btnAutoDiscard.disabled = true;
-      dom.btnAutoDiscard.textContent = `✓ ${count} descartados`;
-      renderBoard();
+    async function finishOnlineRound(winnerRole, guessedName) {
+      const data = game.roomData;
+      const p1RoundWins = (data.p1RoundWins || 0) + (winnerRole === 'p1' ? 1 : 0);
+      const p2RoundWins = (data.p2RoundWins || 0) + (winnerRole === 'p2' ? 1 : 0);
+      const roundLimit = data.roundLimit || 3;
+      const roundNumber = data.roundNumber || 1;
+      const seriesOver = roundNumber >= roundLimit;
+      const seriesWinnerRole = p1RoundWins > p2RoundWins ? 'p1' : 'p2';
+      const roundWinnerName = data[winnerRole + 'Name'] || game.nickname;
+      const seriesWinnerName = data[seriesWinnerRole + 'Name'] || (seriesWinnerRole === 'p1' ? 'Jugador 1' : 'Jugador 2');
+      const score = `Marcador: ${data.p1Name || 'Jugador 1'} ${p1RoundWins} - ${p2RoundWins} ${data.p2Name || 'Jugador 2'}.`;
+      const winReason = seriesOver
+        ? `¡${seriesWinnerName} ganó la serie! ${roundWinnerName} ganó la última ronda al adivinar ${guessedName}. ${score}`
+        : `${roundWinnerName} ganó la ronda ${roundNumber} al adivinar ${guessedName}. ${score}`;
 
-      if (game.mode === 'ONLINE' && currentUser && game.roomCode) {
-        const countKey = game.myRole === 'p1' ? 'p1ActiveCount' : 'p2ActiveCount';
-        updateDoc(getRoomRef(game.roomCode), {
-          [countKey]: CHARACTERS.length - game.myFlipped.size
-        }).catch(() => {});
-      }
+      await updateDoc(getRoomRef(game.roomCode), {
+        status: seriesOver ? 'SERIES_OVER' : 'ROUND_OVER',
+        p1RoundWins,
+        p2RoundWins,
+        roundWinnerRole: winnerRole,
+        winnerRole: seriesOver ? seriesWinnerRole : null,
+        winReason
+      });
+    }
+
+    async function restartOnlineRound() {
+      showToast('Ambos fallaron al adivinar. La ronda se reinicia sin sumar puntos.');
+      await updateDoc(getRoomRef(game.roomCode), {
+        status: 'SELECTING',
+        p1Secret: null,
+        p2Secret: null,
+        p1ActiveCount: CHARACTER_COUNT,
+        p2ActiveCount: CHARACTER_COUNT,
+        turn: 'p1',
+        turnNumber: 1,
+        pendingQuestion: null,
+        history: [],
+        p1MissedGuess: false,
+        p2MissedGuess: false,
+        winnerRole: null,
+        roundWinnerRole: null,
+        winReason: '',
+        roundNotice: 'Ambos fallaron al adivinar; elige un nuevo personaje para repetir esta ronda.'
+      });
     }
 
     async function confirmGuess() {
@@ -984,14 +1121,19 @@
 
       if (game.mode === 'CPU') {
         if (guessed.id === game.cpuSecret.id) {
-          showEndgameModal(true, `¡Excelente deducción! El personaje secreto de la CPU era ${game.cpuSecret.name}.`, game.mySecret, game.cpuSecret);
+          finishCpuRound(true, `¡Adivinaste el personaje secreto de la CPU: ${game.cpuSecret.name}!`);
         } else {
           SoundFX.no();
           game.myFlipped.add(guessed.id);
           game.cpuHistory.push({ by: 'Tú', text: `¿Es ${guessed.name}?`, answer: false });
           renderHistory(game.cpuHistory);
-          showToast(`¡Fallaste! No era ${guessed.name}. Se descarta y pasa el turno.`);
           renderBoard();
+          game.playerMissedGuess = true;
+          if (game.opponentMissedGuess) {
+            restartCpuRound();
+            return;
+          }
+          showToast(`¡Fallaste! No era ${guessed.name}. Se descarta y pasa el turno.`);
           cpuStartOpponentTurn();
         }
       } else if (game.mode === 'ONLINE' && currentUser && game.roomData) {
@@ -999,22 +1141,24 @@
         const oppSecretId = game.roomData[oppRole + 'Secret'];
 
         if (guessed.id === oppSecretId) {
-          await updateDoc(getRoomRef(game.roomCode), {
-            status: 'GAME_OVER',
-            winnerRole: game.myRole,
-            winReason: `¡${game.nickname} adivinó el personaje secreto (${guessed.name})!`
-          });
+          await finishOnlineRound(game.myRole, guessed.name);
         } else {
           SoundFX.no();
           game.myFlipped.add(guessed.id);
           const countKey = game.myRole === 'p1' ? 'p1ActiveCount' : 'p2ActiveCount';
+          const missKey = game.myRole + 'MissedGuess';
           const newHistory = [
             ...(game.roomData.history || []),
             { by: game.nickname, text: `Intentó adivinar: ¿Es ${guessed.name}?`, answer: false }
           ];
+          if (game.roomData[oppRole + 'MissedGuess']) {
+            await restartOnlineRound();
+            return;
+          }
           showToast(`¡No era ${guessed.name}! Se descarta la tarjeta y pasa el turno.`);
           await updateDoc(getRoomRef(game.roomCode), {
             [countKey]: CHARACTERS.length - game.myFlipped.size,
+            [missKey]: true,
             history: newHistory,
             turn: oppRole,
             turnNumber: (game.roomData.turnNumber || 1) + 1,
@@ -1046,20 +1190,35 @@
 
     async function triggerRematch() {
       if (game.mode === 'CPU') {
-        startCpuMode();
+        if (game.cpuPhase === 'ROUND_OVER') {
+          game.roundNumber++;
+          startCpuRound();
+        } else if (game.cpuPhase === 'SERIES_OVER') {
+          startCpuSeries();
+        }
       } else if (game.mode === 'ONLINE' && currentUser && game.roomCode) {
+        const data = game.roomData;
+        if (!data || (data.status !== 'ROUND_OVER' && data.status !== 'SERIES_OVER' && data.status !== 'GAME_OVER')) return;
+        const newSeries = data.status === 'SERIES_OVER' || data.status === 'GAME_OVER';
         resetLocalBoardState();
         await updateDoc(getRoomRef(game.roomCode), {
           status: 'SELECTING',
+          roundNumber: newSeries ? 1 : (data.roundNumber || 1) + 1,
+          p1RoundWins: newSeries ? 0 : (data.p1RoundWins || 0),
+          p2RoundWins: newSeries ? 0 : (data.p2RoundWins || 0),
+          p1MissedGuess: false,
+          p2MissedGuess: false,
+          roundNotice: '',
           p1Secret: null,
           p2Secret: null,
-          p1ActiveCount: 24,
-          p2ActiveCount: 24,
+          p1ActiveCount: CHARACTER_COUNT,
+          p2ActiveCount: CHARACTER_COUNT,
           turn: 'p1',
           turnNumber: 1,
           pendingQuestion: null,
           history: [],
           winnerRole: null,
+          roundWinnerRole: null,
           winReason: ''
         });
       }
@@ -1080,7 +1239,7 @@
      *************************************************************************/
     dom.btnCreateRoom.addEventListener('click', createOnlineRoom);
     dom.btnJoinRoom.addEventListener('click', joinOnlineRoom);
-    dom.btnPlayCpu.addEventListener('click', startCpuMode);
+    dom.btnPlayCpu.addEventListener('click', startCpuSeries);
     dom.btnCancelRoom.addEventListener('click', leaveToLobby);
     dom.btnLeaveGame.addEventListener('click', leaveToLobby);
     dom.btnBackLobby.addEventListener('click', leaveToLobby);
@@ -1120,7 +1279,6 @@
 
     dom.btnCancelGuess.addEventListener('click', () => dom.guessModal.classList.add('hidden'));
     dom.btnConfirmGuess.addEventListener('click', confirmGuess);
-    dom.btnAutoDiscard.addEventListener('click', autoDiscardCards);
     dom.btnEndTurn.addEventListener('click', endMyTurn);
     dom.btnAnswerYes.addEventListener('click', () => answerOpponentQuestion(true));
     dom.btnAnswerNo.addEventListener('click', () => answerOpponentQuestion(false));
