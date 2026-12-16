@@ -576,7 +576,7 @@ async function loadMarvelPortraits() {
  * 5. ESTADO LOCAL Y DE PARTIDA
  *************************************************************************/
 let game = {
-  mode: null, // 'CPU' | 'ONLINE'
+  mode: null, // 'CPU' | 'ONLINE' | 'LOCAL'
   nickname: "Héroe",
   roomCode: null,
   myRole: "p1", // 'p1' | 'p2'
@@ -586,6 +586,7 @@ let game = {
   // Estado específico de CPU
   cpuSecret: null,
   mySecret: null,
+  secretRevealHeld: false,
   cpuCandidates: [],
   myUsedQuestions: new Set(),
   cpuUsedQuestions: new Set(),
@@ -602,7 +603,19 @@ let game = {
   // Último snapshot online
   roomData: null,
   lastNotifiedEventId: null,
+  localNames: { p1: "Jugador 1", p2: "Jugador 2" },
+  localSecrets: { p1: null, p2: null },
+  localFlipped: { p1: new Set(), p2: new Set() },
+  localMissedGuess: { p1: false, p2: false },
+  localTurn: "p1",
+  localPhase: null,
+  localHandoffRole: null,
 };
+
+let setupStep = 1;
+let selectedGameMode = null;
+let selectedOnlineAction = null;
+let renderedPlayerSecret = null;
 
 /*************************************************************************
  * 6. REFERENCIAS AL DOM
@@ -612,15 +625,33 @@ const dom = {
   lobbyScreen: document.getElementById("lobby-screen"),
   waitingScreen: document.getElementById("waiting-screen"),
   gameScreen: document.getElementById("game-screen"),
+  setupProgress: document.getElementById("setup-progress"),
+  setupStepAnnouncer: document.getElementById("setup-step-announcer"),
+  setupStepBack: document.getElementById("btn-setup-back"),
+  setupStepNext: document.getElementById("btn-setup-next"),
+  setupSummaryCategory: document.getElementById("setup-summary-category"),
+  setupSummaryMode: document.getElementById("setup-summary-mode"),
+  setupSummaryRounds: document.getElementById("setup-summary-rounds"),
+  setupSummaryPlayerLabel: document.getElementById("setup-summary-player-label"),
+  setupSummaryPlayer: document.getElementById("setup-summary-player"),
+  setupSummaryOpponentRow: document.getElementById("setup-summary-opponent-row"),
+  setupSummaryOpponent: document.getElementById("setup-summary-opponent"),
+  onlineSetupOptions: document.getElementById("online-setup-options"),
+  joinRoomForm: document.getElementById("join-room-form"),
+  playerNameWrap: document.getElementById("player-name-wrap"),
+  cpuNameNote: document.getElementById("cpu-name-note"),
+  setupStep4Title: document.getElementById("setup-step-4-title"),
+  setupStep4Description: document.getElementById("setup-step-4-description"),
+  localOpponentNameWrap: document.getElementById("local-opponent-name-wrap"),
   inputNickname: document.getElementById("input-nickname"),
+  inputJoinNickname: document.getElementById("input-join-nickname"),
   categorySubmenu: document.getElementById("category-submenu"),
   lobbyBrandMark: document.getElementById("lobby-brand-mark"),
   lobbyCategorySummary: document.getElementById("lobby-category-summary"),
   gameBrandMark: document.getElementById("game-brand-mark"),
   inputRoomCode: document.getElementById("input-room-code"),
   btnCreateRoom: document.getElementById("btn-create-room"),
-  btnJoinRoom: document.getElementById("btn-join-room"),
-  btnPlayCpu: document.getElementById("btn-play-cpu"),
+  inputLocalOpponentName: document.getElementById("input-local-opponent-name"),
   apiStatusText: document.getElementById("api-status-text"),
   firebaseStatusText: document.getElementById("firebase-status-text"),
   waitingRoomCode: document.getElementById("waiting-room-code"),
@@ -643,12 +674,17 @@ const dom = {
   boardGrid: document.getElementById("board-grid"),
   godImageCredits: document.getElementById("god-image-credits"),
   playerSecretSlot: document.getElementById("player-secret-slot"),
+  playerSecretLabel: document.getElementById("player-secret-label"),
   playerSecretName: document.getElementById("player-secret-name"),
   playerSecretTags: document.getElementById("player-secret-tags"),
+  btnRevealSecret: document.getElementById("btn-reveal-secret"),
   panelSetup: document.getElementById("panel-setup"),
   setupTitle: document.getElementById("setup-title"),
   setupDesc: document.getElementById("setup-desc"),
   panelMyTurn: document.getElementById("panel-my-turn"),
+  manualTurnControls: document.getElementById("manual-turn-controls"),
+  manualTurnPrompt: document.getElementById("manual-turn-prompt"),
+  btnPassTurn: document.getElementById("btn-pass-turn"),
   waitingAnswerBox: document.getElementById("waiting-answer-box"),
   sentQuestionText: document.getElementById("sent-question-text"),
   receivedAnswerBox: document.getElementById("received-answer-box"),
@@ -671,6 +707,7 @@ const dom = {
   btnAnswerYes: document.getElementById("btn-answer-yes"),
   btnAnswerNo: document.getElementById("btn-answer-no"),
   historyLog: document.getElementById("history-log"),
+  historyPanel: document.getElementById("history-panel"),
   turnCounter: document.getElementById("turn-counter"),
   guessModal: document.getElementById("guess-modal"),
   guessModalAvatar: document.getElementById("guess-modal-avatar"),
@@ -686,6 +723,12 @@ const dom = {
   endOppName: document.getElementById("end-opp-name"),
   btnRematch: document.getElementById("btn-rematch"),
   btnBackLobby: document.getElementById("btn-back-lobby"),
+  localHandoff: document.getElementById("local-handoff"),
+  localHandoffTitle: document.getElementById("local-handoff-title"),
+  localHandoffDescription: document.getElementById("local-handoff-description"),
+  btnLocalHandoff: document.getElementById("btn-local-handoff"),
+  endMyLabel: document.getElementById("end-my-label"),
+  endOppLabel: document.getElementById("end-opp-label"),
 };
 
 const QUESTION_TRAIT_ALIASES = {
@@ -854,6 +897,8 @@ function setActiveCategory(categoryId) {
   dom.gameBrandMark.textContent = category.logo;
   dom.lobbyCategorySummary.textContent = category.summary(CHARACTER_COUNT);
   dom.questionsTitle.textContent = category.questionsHeading;
+  dom.playerSecretLabel.textContent = "Tu Personaje Secreto";
+  if (dom.setupSummaryCategory) updateSetupSummary();
   const portraitStatus = getPortraitStatus(category);
   if (portraitStatus) {
     setIconText(dom.apiStatusText, "check_circle", portraitStatus);
@@ -880,8 +925,9 @@ function renderRoundStatus(
   playerWins,
   opponentWins,
   opponentName,
+  playerName = "Tú",
 ) {
-  dom.roundStatus.textContent = `Ronda ${round}/${limit} • Tú ${playerWins} - ${opponentWins} ${opponentName}`;
+  dom.roundStatus.textContent = `Ronda ${round}/${limit} • ${playerName} ${playerWins} - ${opponentWins} ${opponentName}`;
 }
 
 function getSelectedRoundLimit() {
@@ -896,11 +942,393 @@ function getSelectedDoubleMissAction() {
   return selected?.value || "restart";
 }
 
+function getSetupModeLabel() {
+  const modeLabels = {
+    CPU: "Un jugador vs CPU",
+    LOCAL: "Presencial · un dispositivo",
+    ONLINE:
+      selectedOnlineAction === "join"
+        ? "Multijugador online · unirse"
+        : "Multijugador online · crear sala",
+  };
+  return modeLabels[selectedGameMode] || "Elige un modo";
+}
+
+function getSetupPlayerName() {
+  if (selectedGameMode === "CPU") return "Tú";
+  return dom.inputNickname.value.trim() || "Jugador 1";
+}
+
+function updateSetupSummary() {
+  dom.setupSummaryCategory.textContent =
+    CATEGORY_SETS[activeCategoryId]?.label || activeCategoryId;
+  dom.setupSummaryMode.textContent = getSetupModeLabel();
+  dom.setupSummaryRounds.textContent = String(getSelectedRoundLimit());
+  dom.setupSummaryPlayerLabel.textContent =
+    selectedGameMode === "LOCAL" ? "Jugador 1" : "Jugador";
+  dom.setupSummaryPlayer.textContent = getSetupPlayerName();
+  const isLocalMode = selectedGameMode === "LOCAL";
+  dom.setupSummaryOpponentRow.hidden = !isLocalMode;
+  dom.setupSummaryOpponentRow.classList.toggle("flex", isLocalMode);
+  dom.setupSummaryOpponent.textContent =
+    dom.inputLocalOpponentName.value.trim() || "Jugador 2";
+}
+
+function setSetupStep(step, moveFocus = true) {
+  setupStep = Math.min(5, Math.max(1, step));
+  document.querySelectorAll("[data-setup-step]").forEach((section) => {
+    section.hidden = Number(section.dataset.setupStep) !== setupStep;
+  });
+  dom.setupProgress.querySelectorAll("[data-progress-step]").forEach((item) => {
+    const itemStep = Number(item.dataset.progressStep);
+    item.classList.toggle("text-[#F7D117]", itemStep === setupStep);
+    item.classList.toggle("text-slate-400", itemStep !== setupStep);
+    if (itemStep === setupStep) {
+      item.setAttribute("aria-current", "step");
+    } else {
+      item.removeAttribute("aria-current");
+    }
+  });
+  dom.setupStepBack.hidden = setupStep === 1;
+  dom.setupStepNext.textContent =
+    setupStep === 5 ? "INICIAR PARTIDA" : "SIGUIENTE";
+  dom.setupStepAnnouncer.textContent =
+    `Paso ${setupStep} de 5: ${document.getElementById(`setup-step-${setupStep}-title`).textContent}`;
+  if (setupStep === 4) {
+    const isCpuMode = selectedGameMode === "CPU";
+    dom.setupStep4Title.textContent = isCpuMode
+      ? "4. LISTO PARA JUGAR"
+      : "4. NOMBRES DE JUGADORES";
+    dom.setupStep4Description.textContent = isCpuMode
+      ? "No hace falta configurar un nombre para jugar contra la IA."
+      : "Personaliza cómo aparecerán durante la partida.";
+    dom.playerNameWrap.hidden = isCpuMode;
+    dom.cpuNameNote.hidden = !isCpuMode;
+    dom.localOpponentNameWrap.hidden = selectedGameMode !== "LOCAL";
+  }
+  if (setupStep === 5) updateSetupSummary();
+  if (moveFocus) {
+    document
+      .getElementById(`setup-step-${setupStep}-title`)
+      .focus();
+  }
+}
+
+function selectSetupMode(mode) {
+  const modeChanged = selectedGameMode !== mode;
+  if (modeChanged) selectedOnlineAction = null;
+  selectedGameMode = mode;
+  document.querySelectorAll("[data-game-mode]").forEach((button) => {
+    const selected = button.dataset.gameMode === mode;
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("is-selected", selected);
+  });
+  dom.onlineSetupOptions.hidden = mode !== "ONLINE";
+  const isCpuMode = mode === "CPU";
+  dom.playerNameWrap.hidden = isCpuMode;
+  dom.inputNickname.disabled = isCpuMode;
+  dom.cpuNameNote.hidden = !isCpuMode;
+  dom.localOpponentNameWrap.hidden = mode !== "LOCAL";
+  dom.inputNickname.placeholder =
+    mode === "CPU"
+      ? "Ej: Tony, Wanda..."
+      : "Ej: Jugador 1";
+  if (modeChanged) {
+    document.querySelectorAll("[data-online-action]").forEach((button) => {
+      button.setAttribute("aria-pressed", "false");
+      button.classList.remove("is-selected");
+    });
+  }
+  updateSetupSummary();
+}
+
+function selectOnlineAction(action) {
+  selectedOnlineAction = action;
+  document.querySelectorAll("[data-online-action]").forEach((button) => {
+    const selected = button.dataset.onlineAction === action;
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("is-selected", selected);
+  });
+  dom.inputNickname.placeholder = "Ej: Jugador 1";
+  updateSetupSummary();
+}
+
+async function startConfiguredGame() {
+  if (selectedGameMode === "CPU") {
+    startCpuSeries();
+  } else if (selectedGameMode === "LOCAL") {
+    startLocalSeries();
+  } else if (selectedGameMode === "ONLINE") {
+    if (selectedOnlineAction === "create") {
+      await createOnlineRoom();
+    }
+  }
+}
+
+async function advanceSetup() {
+  if (setupStep === 3) {
+    if (!selectedGameMode) {
+      showToast("Elige un modo de juego para continuar.");
+      return;
+    }
+    if (selectedGameMode === "ONLINE" && !selectedOnlineAction) {
+      showToast("Elige si quieres crear o unirte a una sala.");
+      return;
+    }
+  }
+  if (setupStep < 5) {
+    setSetupStep(setupStep + 1);
+    return;
+  }
+  await startConfiguredGame();
+}
+
+function startLocalSeries() {
+  if (!setActiveCategory(activeCategoryId)) return;
+  game.localNames = {
+    p1: dom.inputNickname.value.trim() || "Jugador 1",
+    p2: dom.inputLocalOpponentName.value.trim() || "Jugador 2",
+  };
+  game.roundLimit = getSelectedRoundLimit();
+  game.doubleMissAction = getSelectedDoubleMissAction();
+  game.roundNumber = 1;
+  game.playerRoundWins = 0;
+  game.opponentRoundWins = 0;
+  startLocalRound();
+}
+
+function startLocalRound(roundNotice = "") {
+  game.mode = "LOCAL";
+  game.localPhase = "SELECT_P1";
+  game.localTurn = "p1";
+  game.myRole = "p1";
+  game.localSecrets = { p1: null, p2: null };
+  game.localFlipped = { p1: new Set(), p2: new Set() };
+  game.localMissedGuess = { p1: false, p2: false };
+  game.myFlipped = game.localFlipped.p1;
+  game.myUsedQuestions = new Set();
+  game.turnNumber = 0;
+  game.guessMode = false;
+  game.pendingGuessChar = null;
+  game.nickname = game.localNames.p1;
+
+  dom.headerModeLabel.textContent = "Presencial · 2 jugadores";
+  dom.opponentCountLabel.textContent = `${game.localNames.p2}:`;
+  dom.opponentActiveCount.textContent = CHARACTER_COUNT;
+  dom.turnCounter.textContent = "Turno 0";
+  dom.playerSecretLabel.textContent = "Personaje secreto (privado)";
+  dom.manualTurnControls.classList.add("hidden");
+  dom.customQuestionBox.classList.add("hidden");
+  dom.historyPanel.classList.add("hidden");
+  dom.endgameModal.classList.add("hidden");
+  dom.panelSetup.classList.remove("hidden");
+  dom.panelMyTurn.classList.add("hidden");
+  dom.panelOpponentTurn.classList.add("hidden");
+  dom.btnRandomPick.classList.remove("hidden");
+  dom.btnGuessMode.classList.add("hidden");
+  dom.phaseBadge.textContent = "SELECCIÓN";
+  dom.setupTitle.textContent = `${game.localNames.p1.toUpperCase()}, ELIGE EN SECRETO`;
+  dom.setupDesc.textContent =
+    `Elige un personaje en secreto. ${game.localNames.p2} debe apartar la mirada.`;
+  dom.statusText.textContent =
+    roundNotice || `${game.localNames.p1}: elige tu personaje secreto.`;
+  renderRoundStatus(
+    game.roundNumber,
+    game.roundLimit,
+    game.playerRoundWins,
+    game.opponentRoundWins,
+    game.localNames.p2,
+    game.localNames.p1,
+  );
+  renderMySecretCard(null);
+  showScreen("GAME");
+  renderBoard();
+}
+
+function showLocalHandoff(role, title, description) {
+  setSecretRevealHeld(false);
+  game.localHandoffRole = role;
+  dom.localHandoffTitle.textContent = title;
+  dom.localHandoffDescription.textContent = description;
+  dom.btnLocalHandoff.textContent = `CONTINUAR COMO ${game.localNames[role].toUpperCase()}`;
+  if (!dom.localHandoff.open) dom.localHandoff.showModal();
+}
+
+function continueLocalHandoff() {
+  const role = game.localHandoffRole;
+  if (!role || game.mode !== "LOCAL") return;
+  dom.localHandoff.close();
+  game.localHandoffRole = null;
+  game.myRole = role;
+  game.nickname = game.localNames[role];
+  game.myFlipped = game.localFlipped[role];
+  dom.opponentCountLabel.textContent =
+    `${game.localNames[role === "p1" ? "p2" : "p1"]}:`;
+
+  if (game.localPhase === "PLAYING") {
+    localStartTurn();
+    return;
+  }
+
+  dom.panelSetup.classList.remove("hidden");
+  dom.panelMyTurn.classList.add("hidden");
+  dom.panelOpponentTurn.classList.add("hidden");
+  dom.btnRandomPick.classList.remove("hidden");
+  dom.phaseBadge.textContent = "SELECCIÓN";
+  dom.setupTitle.textContent = `${game.localNames[role].toUpperCase()}, ELIGE EN SECRETO`;
+  dom.setupDesc.textContent =
+    `Elige un personaje en secreto. ${game.localNames[role === "p1" ? "p2" : "p1"]} debe apartar la mirada.`;
+  dom.statusText.textContent = `${game.localNames[role]}: elige tu personaje secreto.`;
+  renderMySecretCard(null);
+  renderBoard();
+}
+
+function localStartTurn() {
+  const role = game.localTurn;
+  if (game.myRole !== role || game.localPhase !== "PLAYING") return;
+  const opponentRole = role === "p1" ? "p2" : "p1";
+  game.nickname = game.localNames[role];
+  game.myFlipped = game.localFlipped[role];
+  game.mySecret = game.localSecrets[role];
+  dom.headerModeLabel.textContent = `Presencial · ${game.localNames[role]}`;
+  dom.opponentCountLabel.textContent = `${game.localNames[opponentRole]}:`;
+  dom.opponentActiveCount.textContent =
+    CHARACTER_COUNT - game.localFlipped[opponentRole].size;
+  dom.turnCounter.textContent = `Turno ${game.turnNumber}`;
+  dom.playerSecretLabel.textContent = "Personaje secreto (privado)";
+  dom.panelMyTurn.querySelector("h3").textContent =
+    `TURNO DE ${game.localNames[role].toUpperCase()}`;
+  dom.panelMyTurn.querySelector("span").textContent = "Te toca preguntar";
+  dom.manualTurnPrompt.textContent =
+    `Haz tu pregunta en persona a ${game.localNames[opponentRole]}. Escucha su respuesta SÍ o NO y recuerda ambos de memoria.`;
+  dom.btnPassTurn.textContent = "PASAR TURNO ➔";
+  dom.panelSetup.classList.add("hidden");
+  dom.panelOpponentTurn.classList.add("hidden");
+  dom.panelMyTurn.classList.remove("hidden");
+  dom.manualTurnControls.classList.remove("hidden");
+  dom.waitingAnswerBox.classList.add("hidden");
+  dom.receivedAnswerBox.classList.add("hidden");
+  dom.askControls.classList.add("hidden");
+  dom.customQuestionBox.classList.add("hidden");
+  dom.btnRandomPick.classList.add("hidden");
+  dom.btnGuessMode.classList.remove("hidden");
+  dom.phaseBadge.textContent = `${game.localNames[role].toUpperCase()} PREGUNTA`;
+  dom.statusText.textContent =
+    `${game.localNames[role]}, pregunta en voz alta. Al terminar, pulsa “Pasar turno”.`;
+  renderMySecretCard(game.mySecret);
+  renderRoundStatus(
+    game.roundNumber,
+    game.roundLimit,
+    game.playerRoundWins,
+    game.opponentRoundWins,
+    game.localNames.p2,
+    game.localNames.p1,
+  );
+  renderBoard();
+}
+
+function passLocalTurn() {
+  if (game.localPhase !== "PLAYING" || game.myRole !== game.localTurn) return;
+  const nextRole = game.localTurn === "p1" ? "p2" : "p1";
+  game.localTurn = nextRole;
+  game.turnNumber++;
+  game.guessMode = false;
+  showLocalHandoff(
+    nextRole,
+    "PASA EL DISPOSITIVO",
+    `Entrega el dispositivo a ${game.localNames[nextRole]}. La otra persona debe apartar la mirada mientras ${game.localNames[nextRole]} actualiza sus descartes.`,
+  );
+}
+
+function finishLocalRound(winnerRole, guessedName) {
+  if (winnerRole === "p1") game.playerRoundWins++;
+  else game.opponentRoundWins++;
+  const seriesOver = game.roundNumber >= game.roundLimit;
+  const seriesWinnerRole =
+    game.playerRoundWins === game.opponentRoundWins
+      ? null
+      : game.playerRoundWins > game.opponentRoundWins
+        ? "p1"
+        : "p2";
+  game.localPhase = seriesOver ? "SERIES_OVER" : "ROUND_OVER";
+  dom.btnRematch.textContent = seriesOver ? "NUEVA SERIE" : "SIGUIENTE RONDA";
+  const score = `Marcador: ${game.localNames.p1} ${game.playerRoundWins} - ${game.opponentRoundWins} ${game.localNames.p2}.`;
+  const message = seriesOver
+    ? `${seriesWinnerRole ? `¡${game.localNames[seriesWinnerRole]} ganó la serie!` : "La serie terminó en empate."} ${game.localNames[winnerRole]} adivinó ${guessedName}. ${score}`
+    : `${game.localNames[winnerRole]} ganó la ronda ${game.roundNumber} al adivinar ${guessedName}. ${score} Pulsa “Siguiente ronda” para continuar.`;
+  dom.panelSetup.classList.add("hidden");
+  dom.panelMyTurn.classList.add("hidden");
+  dom.panelOpponentTurn.classList.add("hidden");
+  dom.manualTurnControls.classList.add("hidden");
+  showEndgameModal(
+    seriesOver && !seriesWinnerRole ? null : true,
+    message,
+    game.localSecrets.p1,
+    game.localSecrets.p2,
+  );
+}
+
+function finishLocalDraw() {
+  const seriesOver = game.roundNumber >= game.roundLimit;
+  const seriesWinnerRole =
+    game.playerRoundWins === game.opponentRoundWins
+      ? null
+      : game.playerRoundWins > game.opponentRoundWins
+        ? "p1"
+        : "p2";
+  game.localPhase = seriesOver ? "SERIES_OVER" : "ROUND_OVER";
+  dom.btnRematch.textContent = seriesOver ? "NUEVA SERIE" : "SIGUIENTE RONDA";
+  const result = seriesOver
+    ? `${seriesWinnerRole ? `${game.localNames[seriesWinnerRole]} ganó la serie.` : "La serie terminó en empate."}`
+    : "La ronda termina sin puntos.";
+  dom.panelSetup.classList.add("hidden");
+  dom.panelMyTurn.classList.add("hidden");
+  dom.panelOpponentTurn.classList.add("hidden");
+  dom.manualTurnControls.classList.add("hidden");
+  showEndgameModal(
+    seriesOver && seriesWinnerRole ? true : null,
+    `Ambos fallaron al adivinar. ${result} Marcador: ${game.localNames.p1} ${game.playerRoundWins} - ${game.opponentRoundWins} ${game.localNames.p2}.`,
+    game.localSecrets.p1,
+    game.localSecrets.p2,
+  );
+}
+
+function handleLocalFailedGuess(char) {
+  const otherRole = game.myRole === "p1" ? "p2" : "p1";
+  game.localMissedGuess[game.myRole] = true;
+  if (game.localMissedGuess[otherRole]) {
+    if (game.doubleMissAction === "continue") {
+      finishLocalDraw();
+    } else {
+      showToast("Ambos fallaron. Se reinicia la ronda sin sumar puntos.");
+      startLocalRound(
+        "Ambos fallaron al adivinar; elijan nuevos personajes para repetir la ronda.",
+      );
+    }
+    return;
+  }
+  showToast(`No era ${char.name}. Ahora le toca a ${game.localNames[otherRole]}.`);
+  game.localTurn = otherRole;
+  game.turnNumber++;
+  game.guessMode = false;
+  showLocalHandoff(
+    otherRole,
+    "PASA EL DISPOSITIVO",
+    `No era ${char.name}. Entrega el dispositivo a ${game.localNames[otherRole]} para continuar.`,
+  );
+}
+
 /*************************************************************************
  * 7. RENDERIZADO DEL TABLERO Y PREGUNTAS
  *************************************************************************/
 function isSelectingSecret() {
   if (game.mode === "CPU") return game.cpuPhase === "SELECT";
+  if (game.mode === "LOCAL") {
+    return (
+      (game.localPhase === "SELECT_P1" && game.myRole === "p1") ||
+      (game.localPhase === "SELECT_P2" && game.myRole === "p2")
+    );
+  }
   if (game.mode === "ONLINE" && game.roomData) {
     const mySecretKey = game.myRole === "p1" ? "p1Secret" : "p2Secret";
     return game.roomData.status === "SELECTING" && !game.roomData[mySecretKey];
@@ -952,25 +1380,66 @@ function renderBoard() {
 }
 
 function renderMySecretCard(char) {
+  renderedPlayerSecret = char;
+  dom.playerSecretLabel.textContent =
+    game.mode === "LOCAL"
+      ? `Personaje secreto de ${game.localNames[game.myRole]}`
+      : "Tu Personaje Secreto";
+
   if (!char) {
     dom.playerSecretSlot.innerHTML =
-      '<span class="font-comic text-3xl text-slate-500">?</span>';
+      '<span class="material-symbols-rounded text-4xl text-[#F7D117]" aria-hidden="true">lock</span>';
     dom.playerSecretName.textContent = "Sin elegir";
     dom.playerSecretTags.innerHTML =
       '<span class="text-[11px] text-slate-400">Elige una tarjeta del tablero</span>';
+    dom.playerSecretSlot.classList.add("border-dashed", "border-slate-500");
+    dom.playerSecretSlot.classList.remove("border-[#F7D117]");
+    dom.btnRevealSecret.hidden = true;
+    game.secretRevealHeld = false;
+    dom.btnRevealSecret.setAttribute("aria-pressed", "false");
     return;
   }
-  dom.playerSecretSlot.innerHTML = getPortraitHTML(char);
+
+  dom.btnRevealSecret.hidden = false;
   dom.playerSecretSlot.classList.remove("border-dashed", "border-slate-500");
   dom.playerSecretSlot.classList.add("border-[#F7D117]");
-  dom.playerSecretName.textContent = char.name;
-  dom.playerSecretTags.innerHTML = char.traits
-    .slice(0, 4)
-    .map(
-      (t) =>
-        `<span class="text-[10px] bg-[#0D1B2A] text-slate-200 px-1.5 py-0.5 rounded border border-slate-600">${t.replace("_", " ")}</span>`,
-    )
-    .join("");
+
+  if (game.secretRevealHeld) {
+    dom.playerSecretSlot.innerHTML = getPortraitHTML(char);
+    dom.playerSecretName.textContent = char.name;
+    dom.playerSecretTags.innerHTML = char.traits
+      .slice(0, 4)
+      .map(
+        (t) =>
+          `<span class="text-[10px] bg-[#0D1B2A] text-slate-200 px-1.5 py-0.5 rounded border border-slate-600">${t.replace("_", " ")}</span>`,
+      )
+      .join("");
+    dom.btnRevealSecret.textContent = "SUELTA PARA OCULTAR";
+    dom.btnRevealSecret.setAttribute(
+      "aria-label",
+      "Suelta para ocultar tu personaje secreto",
+    );
+    dom.btnRevealSecret.setAttribute("aria-pressed", "true");
+    return;
+  }
+
+  dom.playerSecretSlot.innerHTML =
+    '<span class="material-symbols-rounded text-4xl text-[#F7D117]" aria-hidden="true">lock</span>';
+  dom.playerSecretName.textContent = "Personaje oculto";
+  dom.playerSecretTags.innerHTML =
+    '<span class="text-[11px] text-slate-400">Mantén presionado para revelarlo</span>';
+  dom.btnRevealSecret.textContent = "VER MI PERSONAJE";
+  dom.btnRevealSecret.setAttribute(
+    "aria-label",
+    "Mantén presionado para ver tu personaje secreto",
+  );
+  dom.btnRevealSecret.setAttribute("aria-pressed", "false");
+}
+
+function setSecretRevealHeld(held) {
+  if (game.secretRevealHeld === held) return;
+  game.secretRevealHeld = held;
+  renderMySecretCard(renderedPlayerSecret);
 }
 
 function renderQuestionsList(disabledAll = false) {
@@ -1092,17 +1561,24 @@ async function createOnlineRoom() {
   }
 }
 
-async function joinOnlineRoom() {
+async function joinOnlineRoom(nickname) {
+  const code = dom.inputRoomCode.value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    showToast("Ingresa un código de sala válido de 6 caracteres.");
+    dom.inputRoomCode.focus();
+    return;
+  }
+  const playerName = nickname.trim();
+  if (!playerName) {
+    showToast("Escribe tu nombre para unirte a la partida.");
+    dom.inputJoinNickname.focus();
+    return;
+  }
   if (!currentUser || !db) {
     showToast("El modo online no está disponible. Prueba el modo VS CPU.");
     return;
   }
-  const code = dom.inputRoomCode.value.trim().toUpperCase();
-  if (code.length < 4) {
-    showToast("Ingresa un código de sala válido de 6 caracteres.");
-    return;
-  }
-  game.nickname = dom.inputNickname.value.trim() || "Jugador 2";
+  game.nickname = playerName;
 
   try {
     const snap = await getDoc(getRoomRef(code));
@@ -1177,7 +1653,10 @@ function syncOnlineUI(data, previousRoomData) {
   dom.opponentActiveCount.textContent =
     data[oppRole + "ActiveCount"] ?? CHARACTER_COUNT;
   dom.turnCounter.textContent = `Turno ${data.turnNumber || 1}`;
-  dom.customQuestionBox.classList.remove("hidden");
+  dom.customQuestionBox.classList.add("hidden");
+  dom.askControls.classList.add("hidden");
+  dom.manualTurnControls.classList.add("hidden");
+  dom.historyPanel.classList.add("hidden");
   renderRoundStatus(
     data.roundNumber || 1,
     data.roundLimit || 3,
@@ -1204,6 +1683,9 @@ function syncOnlineUI(data, previousRoomData) {
     dom.panelSetup.classList.remove("hidden");
     dom.panelMyTurn.classList.add("hidden");
     dom.panelOpponentTurn.classList.add("hidden");
+    dom.manualTurnControls.classList.add("hidden");
+    dom.waitingAnswerBox.classList.add("hidden");
+    dom.receivedAnswerBox.classList.add("hidden");
     dom.btnGuessMode.classList.add("hidden");
     dom.phaseBadge.textContent = "SELECCIÓN";
 
@@ -1230,44 +1712,19 @@ function syncOnlineUI(data, previousRoomData) {
     dom.btnRandomPick.classList.add("hidden");
 
     const isMyTurn = data.turn === game.myRole;
-    const pq = data.pendingQuestion;
 
     if (isMyTurn) {
       dom.phaseBadge.textContent = "TU TURNO";
       dom.panelOpponentTurn.classList.add("hidden");
       dom.panelMyTurn.classList.remove("hidden");
+      dom.manualTurnControls.classList.remove("hidden");
       dom.btnGuessMode.classList.remove("hidden");
-
-      if (!pq) {
-        dom.waitingAnswerBox.classList.add("hidden");
-        dom.receivedAnswerBox.classList.add("hidden");
-        dom.askControls.classList.remove("hidden");
-        dom.statusText.textContent =
-          "¡Es tu turno! Haz una pregunta a tu rival o intenta adivinar su personaje.";
-        renderQuestionsList(false);
-      } else if (pq.answer === null) {
-        dom.askControls.classList.add("hidden");
-        dom.receivedAnswerBox.classList.add("hidden");
-        dom.waitingAnswerBox.classList.remove("hidden");
-        dom.sentQuestionText.textContent = pq.text;
-        dom.statusText.textContent = `Esperando que ${oppName} responda tu pregunta...`;
-      } else {
-        if (game.lastNotifiedEventId !== pq.id + "_ans") {
-          game.lastNotifiedEventId = pq.id + "_ans";
-          pq.answer ? SoundFX.yes() : SoundFX.no();
-        }
-        dom.askControls.classList.add("hidden");
-        dom.waitingAnswerBox.classList.add("hidden");
-        dom.receivedAnswerBox.classList.remove("hidden");
-        dom.ansQuestionText.textContent = pq.text;
-        dom.ansBadge.textContent = pq.answer ? "¡SÍ!" : "¡NO!";
-        dom.receivedAnswerBox.className = `p-3 rounded-xl border-2 border-black text-center space-y-2 ${
-          pq.answer
-            ? "bg-emerald-900/60 text-emerald-300"
-            : "bg-red-900/60 text-red-300"
-        }`;
-        dom.statusText.textContent = `${oppName} respondió: ${pq.answer ? "¡SÍ!" : "¡NO!"}. Descarta tarjetas y pulsa "Terminar Turno".`;
-      }
+      dom.waitingAnswerBox.classList.add("hidden");
+      dom.receivedAnswerBox.classList.add("hidden");
+      dom.manualTurnPrompt.textContent =
+        "Haz tu pregunta en voz alta. El rival responde SÍ o NO; ambos recuerden de memoria la pregunta y la respuesta.";
+      dom.statusText.textContent =
+        "Haz la pregunta en voz alta, escucha la respuesta y marca las tarjetas que descartas. No se guardan preguntas ni respuestas.";
     } else {
       game.guessMode = false;
       dom.phaseBadge.textContent = `TURNO DE ${oppName.toUpperCase()}`;
@@ -1276,28 +1733,15 @@ function syncOnlineUI(data, previousRoomData) {
       dom.btnGuessMode.classList.add("hidden");
       dom.oppTurnTitle.textContent = `TURNO DE ${oppName.toUpperCase()}`;
       dom.cpuErrorMsg.classList.add("hidden");
-
-      if (pq && pq.answer === null) {
-        if (game.lastNotifiedEventId !== pq.id + "_q") {
-          game.lastNotifiedEventId = pq.id + "_q";
-          SoundFX.notify();
-        }
-        dom.oppThinkingBox.classList.add("hidden");
-        dom.oppQuestionBox.classList.remove("hidden");
-        dom.oppQuestionText.textContent = pq.text;
-        dom.statusText.textContent = `¡${oppName} te hizo una pregunta! Revisa tu personaje y responde SÍ o NO.`;
-      } else {
-        dom.oppQuestionBox.classList.add("hidden");
-        dom.oppThinkingBox.classList.remove("hidden");
-        setIconText(
-          dom.oppThinkingText,
-          "hourglass_top",
-          pq && pq.answer !== null
-            ? `${oppName} está descartando sus tarjetas...`
-            : `${oppName} está pensando qué preguntarte...`,
-        );
-        dom.statusText.textContent = `Es el turno de ${oppName}.`;
-      }
+      dom.oppQuestionBox.classList.add("hidden");
+      dom.oppThinkingBox.classList.remove("hidden");
+      setIconText(
+        dom.oppThinkingText,
+        "hourglass_top",
+        `${oppName} está preguntando en persona. Escucha y responde SÍ o NO.`,
+      );
+      dom.statusText.textContent =
+        `Es el turno de ${oppName}. Respóndele en voz alta y recuerda la respuesta.`;
     }
     renderBoard();
     return;
@@ -1337,7 +1781,7 @@ function startCpuSeries() {
 
 function startCpuRound(roundNotice = "") {
   game.mode = "CPU";
-  game.nickname = dom.inputNickname.value.trim() || "Tú";
+  game.nickname = "Tú";
   game.myRole = "p1";
   resetLocalBoardState();
   game.cpuPhase = "SELECT";
@@ -1360,6 +1804,8 @@ function startCpuRound(roundNotice = "") {
   );
   dom.turnCounter.textContent = "Turno 0";
   dom.customQuestionBox.classList.add("hidden");
+  dom.manualTurnControls.classList.add("hidden");
+  dom.historyPanel.classList.remove("hidden");
   dom.endgameModal.classList.add("hidden");
   dom.panelSetup.classList.remove("hidden");
   dom.panelMyTurn.classList.add("hidden");
@@ -1487,6 +1933,7 @@ function cpuStartMyTurn() {
   dom.phaseBadge.textContent = "TU TURNO";
   dom.panelOpponentTurn.classList.add("hidden");
   dom.panelMyTurn.classList.remove("hidden");
+  dom.manualTurnControls.classList.add("hidden");
   dom.waitingAnswerBox.classList.add("hidden");
   dom.receivedAnswerBox.classList.add("hidden");
   dom.askControls.classList.remove("hidden");
@@ -1509,6 +1956,7 @@ function cpuStartOpponentTurn() {
   dom.phaseBadge.textContent = "TURNO DE LA CPU";
   dom.panelMyTurn.classList.add("hidden");
   dom.panelOpponentTurn.classList.remove("hidden");
+  dom.manualTurnControls.classList.add("hidden");
   dom.btnGuessMode.classList.add("hidden");
   dom.oppTurnTitle.textContent = "TURNO DE LA CPU";
   dom.cpuErrorMsg.classList.add("hidden");
@@ -1596,6 +2044,27 @@ async function handleCardClick(char) {
       dom.btnRandomPick.classList.add("hidden");
       renderMySecretCard(char);
       cpuStartMyTurn();
+    } else if (game.mode === "LOCAL") {
+      game.localSecrets[game.myRole] = char;
+      dom.btnRandomPick.classList.add("hidden");
+      renderMySecretCard(char);
+      if (game.myRole === "p1") {
+        game.localPhase = "SELECT_P2";
+        showLocalHandoff(
+          "p2",
+          "PASA EL DISPOSITIVO",
+          `Entrega el dispositivo a ${game.localNames.p2}. ${game.localNames.p1} debe apartar la mirada mientras ${game.localNames.p2} elige.`,
+        );
+      } else {
+        game.localPhase = "PLAYING";
+        game.localTurn = "p1";
+        game.turnNumber = 1;
+        showLocalHandoff(
+          "p1",
+          "PERSONAJES ELEGIDOS",
+          `Pasa el dispositivo a ${game.localNames.p1} para comenzar.`,
+        );
+      }
     } else if (game.mode === "ONLINE" && currentUser) {
       const myKey = game.myRole === "p1" ? "p1Secret" : "p2Secret";
       const oppKey = game.myRole === "p1" ? "p2Secret" : "p1Secret";
@@ -1658,17 +2127,6 @@ async function sendQuestion(text, trait = null, qId = null, isNegated = false) {
     }`;
     dom.statusText.textContent = `La CPU respondió: ${ans ? "¡SÍ!" : "¡NO!"}. Descarta tarjetas y pulsa "Terminar Turno".`;
     dom.inputCustomQuestion.value = "";
-  } else if (game.mode === "ONLINE" && currentUser) {
-    SoundFX.flip();
-    const pq = {
-      id: Date.now().toString(),
-      text: text.trim(),
-      byRole: game.myRole,
-      byName: game.nickname,
-      answer: null,
-    };
-    await updateDoc(getRoomRef(game.roomCode), { pendingQuestion: pq });
-    dom.inputCustomQuestion.value = "";
   }
 }
 
@@ -1694,26 +2152,13 @@ async function answerOpponentQuestion(saysYes) {
     dom.opponentActiveCount.textContent = game.cpuCandidates.length;
     game.turnNumber++;
     cpuStartMyTurn();
-  } else if (
-    game.mode === "ONLINE" &&
-    currentUser &&
-    game.roomData?.pendingQuestion
-  ) {
-    saysYes ? SoundFX.yes() : SoundFX.no();
-    const pq = { ...game.roomData.pendingQuestion, answer: saysYes };
-    const newHistory = [
-      ...(game.roomData.history || []),
-      { by: pq.byName, text: pq.text, answer: saysYes },
-    ];
-    await updateDoc(getRoomRef(game.roomCode), {
-      pendingQuestion: pq,
-      history: newHistory,
-    });
   }
 }
 
 async function endMyTurn() {
-  if (game.mode === "CPU") {
+  if (game.mode === "LOCAL") {
+    passLocalTurn();
+  } else if (game.mode === "CPU") {
     cpuStartOpponentTurn();
   } else if (game.mode === "ONLINE" && currentUser) {
     const nextTurn = game.myRole === "p1" ? "p2" : "p1";
@@ -1824,7 +2269,18 @@ async function confirmGuess() {
   if (!guessed) return;
   game.guessMode = false;
 
-  if (game.mode === "CPU") {
+  if (game.mode === "LOCAL") {
+    const opponentRole = game.myRole === "p1" ? "p2" : "p1";
+    const opponentSecret = game.localSecrets[opponentRole];
+    if (guessed.id === opponentSecret.id) {
+      finishLocalRound(game.myRole, guessed.name);
+    } else {
+      SoundFX.no();
+      game.myFlipped.add(guessed.id);
+      renderBoard();
+      handleLocalFailedGuess(guessed);
+    }
+  } else if (game.mode === "CPU") {
     if (guessed.id === game.cpuSecret.id) {
       finishCpuRound(
         true,
@@ -1911,6 +2367,13 @@ function showEndgameModal(iWon, reason, myChar, oppChar) {
         : "bg-[#E62429] text-white"
   }`;
   dom.endgameMessage.textContent = reason;
+  if (game.mode === "LOCAL") {
+    dom.endMyLabel.textContent = game.localNames.p1;
+    dom.endOppLabel.textContent = game.localNames.p2;
+  } else {
+    dom.endMyLabel.textContent = "Tu personaje";
+    dom.endOppLabel.textContent = "Personaje Rival";
+  }
   if (myChar) {
     dom.endMyImg.innerHTML = getPortraitHTML(myChar);
     dom.endMyName.textContent = myChar.name;
@@ -1923,7 +2386,14 @@ function showEndgameModal(iWon, reason, myChar, oppChar) {
 }
 
 async function triggerRematch() {
-  if (game.mode === "CPU") {
+  if (game.mode === "LOCAL") {
+    if (game.localPhase === "ROUND_OVER") {
+      game.roundNumber++;
+      startLocalRound();
+    } else if (game.localPhase === "SERIES_OVER") {
+      startLocalSeries();
+    }
+  } else if (game.mode === "CPU") {
     if (game.cpuPhase === "ROUND_OVER") {
       game.roundNumber++;
       startCpuRound();
@@ -1972,6 +2442,9 @@ function leaveToLobby() {
   }
   dom.endgameModal.classList.add("hidden");
   dom.guessModal.classList.add("hidden");
+  if (dom.localHandoff.open) dom.localHandoff.close();
+  game.localHandoffRole = null;
+  setSetupStep(1, false);
   showScreen("LOBBY");
 }
 
@@ -1981,10 +2454,24 @@ function leaveToLobby() {
 renderCategoryOptions();
 setActiveCategory(activeCategoryId);
 loadCategoryPortraits(CATEGORY_SETS[activeCategoryId]);
+setSetupStep(1, false);
 
-dom.btnCreateRoom.addEventListener("click", createOnlineRoom);
-dom.btnJoinRoom.addEventListener("click", joinOnlineRoom);
-dom.btnPlayCpu.addEventListener("click", startCpuSeries);
+document.querySelectorAll("[data-game-mode]").forEach((button) => {
+  button.addEventListener("click", () =>
+    selectSetupMode(button.dataset.gameMode),
+  );
+});
+dom.btnCreateRoom.addEventListener("click", () => selectOnlineAction("create"));
+dom.joinRoomForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void joinOnlineRoom(dom.inputJoinNickname.value);
+});
+dom.setupStepBack.addEventListener("click", () => setSetupStep(setupStep - 1));
+dom.setupStepNext.addEventListener("click", advanceSetup);
+dom.btnLocalHandoff.addEventListener("click", continueLocalHandoff);
+dom.localHandoff.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
 dom.btnCancelRoom.addEventListener("click", leaveToLobby);
 dom.btnLeaveGame.addEventListener("click", leaveToLobby);
 dom.btnBackLobby.addEventListener("click", leaveToLobby);
@@ -2005,6 +2492,34 @@ dom.btnRandomPick.addEventListener("click", () => {
   if (!isSelectingSecret()) return;
   const randomChar = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
   handleCardClick(randomChar);
+});
+
+dom.btnRevealSecret.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  dom.btnRevealSecret.setPointerCapture(event.pointerId);
+  setSecretRevealHeld(true);
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach((eventName) => {
+  dom.btnRevealSecret.addEventListener(eventName, () =>
+    setSecretRevealHeld(false),
+  );
+});
+dom.btnRevealSecret.addEventListener("keydown", (event) => {
+  if (event.key !== " " && event.key !== "Enter") return;
+  event.preventDefault();
+  if (!event.repeat) setSecretRevealHeld(true);
+});
+dom.btnRevealSecret.addEventListener("keyup", (event) => {
+  if (event.key === " " || event.key === "Enter") {
+    event.preventDefault();
+    setSecretRevealHeld(false);
+  }
+});
+dom.btnRevealSecret.addEventListener("blur", () => setSecretRevealHeld(false));
+window.addEventListener("blur", () => setSecretRevealHeld(false));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) setSecretRevealHeld(false);
 });
 
 dom.btnGuessMode.addEventListener("click", () => {
@@ -2028,6 +2543,7 @@ dom.btnCancelGuess.addEventListener("click", () =>
 );
 dom.btnConfirmGuess.addEventListener("click", confirmGuess);
 dom.btnEndTurn.addEventListener("click", endMyTurn);
+dom.btnPassTurn.addEventListener("click", endMyTurn);
 dom.btnAnswerYes.addEventListener("click", () => answerOpponentQuestion(true));
 dom.btnAnswerNo.addEventListener("click", () => answerOpponentQuestion(false));
 

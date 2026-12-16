@@ -25,152 +25,127 @@
        PANTALLA 1: LOBBY / INICIO
   ===================================================================== -->
   <div id="lobby-screen" class="flex-1 flex items-center justify-center p-4">
-    <div class="max-w-xl w-full bg-[#152538] rounded-2xl comic-box p-6 sm:p-8 space-y-6">
-      <!-- Encabezado Lobby -->
-      <div class="text-center space-y-2">
+    <div class="max-w-xl w-full bg-[#152538] rounded-2xl comic-box p-5 sm:p-8 space-y-5">
+      <header class="text-center space-y-2">
         <div class="category-brand inline-block bg-[#E62429] text-white font-comic text-4xl sm:text-5xl px-5 py-1 rounded-xl comic-box tracking-wider">
           <span class="material-symbols-rounded category-sparkle" aria-hidden="true">auto_awesome</span>
           <span id="lobby-brand-mark">MARVEL</span>
           <span class="material-symbols-rounded category-sparkle" aria-hidden="true">auto_awesome</span>
         </div>
-        <h1 class="font-comic text-4xl sm:text-5xl text-[#F7D117] drop-shadow-[3px_3px_0_#000] leading-none">
-          ¿QUIÉN ES QUIÉN?
-        </h1>
-        <p id="lobby-category-summary" class="text-xs sm:text-sm text-slate-300 font-semibold">
-          48 personajes de Marvel • Multijugador Online &amp; Modo CPU
-        </p>
-      </div>
+        <h1 class="font-comic text-4xl sm:text-5xl text-[#F7D117] drop-shadow-[3px_3px_0_#000] leading-none">¿QUIÉN ES QUIÉN?</h1>
+        <p id="lobby-category-summary" class="text-xs sm:text-sm text-slate-300 font-semibold">48 personajes de Marvel</p>
+      </header>
 
-      <!-- Apodo del jugador -->
-      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
-        <label for="input-nickname" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
-          Tu Nombre de Héroe / Apodo
-        </label>
-        <input
-          id="input-nickname"
-          type="text"
-          maxlength="18"
-          placeholder="Ej: TonyStark, Wanda99..."
-          class="w-full bg-[#152538] text-white font-bold px-3.5 py-2.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none text-sm"
-        />
-      </div>
+      <nav aria-label="Progreso de configuración" hidden>
+        <ol id="setup-progress" class="grid grid-cols-5 gap-1 text-center text-[10px] sm:text-xs">
+          <li data-progress-step="1"><span class="block font-comic text-lg">1</span><span>Categoría</span></li>
+          <li data-progress-step="2"><span class="block font-comic text-lg">2</span><span>Partida</span></li>
+          <li data-progress-step="3"><span class="block font-comic text-lg">3</span><span>Modo</span></li>
+          <li data-progress-step="4"><span class="block font-comic text-lg">4</span><span>Nombres</span></li>
+          <li data-progress-step="5"><span class="block font-comic text-lg">5</span><span>Iniciar</span></li>
+        </ol>
+      </nav>
+      <p id="setup-step-announcer" class="sr-only" aria-live="polite"></p>
 
-      <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black space-y-2">
-        <p id="category-label" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">
-          Elige una categoría
-        </p>
+      <section data-setup-step="1" aria-labelledby="setup-step-1-title" tabindex="-1">
+        <h2 id="setup-step-1-title" tabindex="-1" class="font-comic text-2xl text-[#F7D117]">1. ELIGE CATEGORÍA</h2>
+        <p id="category-label" class="mt-1 mb-3 text-sm text-slate-300">Escoge el universo de personajes.</p>
         <div id="category-submenu" class="grid grid-cols-2 gap-2" role="group" aria-labelledby="category-label"></div>
-      </div>
-
-      <div id="game-settings" class="bg-[#0D1B2A] p-4 sm:p-5 rounded-xl border-2 border-black space-y-5">
-        <div>
-          <h2 class="font-comic text-2xl text-[#F7D117]">ARMA TU PARTIDA</h2>
-          <fieldset class="mt-3">
-            <legend class="text-xs uppercase tracking-wider text-slate-300 font-extrabold mb-2">
-              ¿Cuántas rondas quieres jugar?
-            </legend>
-            <div id="round-options" class="grid grid-cols-5 gap-2">
-              <label class="relative cursor-pointer">
-                <input class="game-setting-radio" type="radio" name="round-count" value="1" />
-                <span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2">
-                  <strong class="font-comic text-xl">1</strong><small class="text-[9px] uppercase">Ronda</small>
-                </span>
-              </label>
-              <label class="relative cursor-pointer">
-                <input class="game-setting-radio" type="radio" name="round-count" value="3" checked />
-                <span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2">
-                  <strong class="font-comic text-xl">3</strong><small class="text-[9px] uppercase">Rondas</small>
-                </span>
-              </label>
-              <label class="relative cursor-pointer">
-                <input class="game-setting-radio" type="radio" name="round-count" value="5" />
-                <span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2">
-                  <strong class="font-comic text-xl">5</strong><small class="text-[9px] uppercase">Rondas</small>
-                </span>
-              </label>
-              <label class="relative cursor-pointer">
-                <input class="game-setting-radio" type="radio" name="round-count" value="7" />
-                <span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2">
-                  <strong class="font-comic text-xl">7</strong><small class="text-[9px] uppercase">Rondas</small>
-                </span>
-              </label>
-              <label class="relative cursor-pointer">
-                <input class="game-setting-radio" type="radio" name="round-count" value="9" />
-                <span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2">
-                  <strong class="font-comic text-xl">9</strong><small class="text-[9px] uppercase">Rondas</small>
-                </span>
-              </label>
+        <form id="join-room-form" class="mt-5 space-y-3 rounded-xl border-2 border-[#F7D117] bg-[#0D1B2A] p-4">
+          <div>
+            <h3 class="font-comic text-xl text-white">¿Ya tienes una partida?</h3>
+            <p class="text-xs text-slate-300">Ingresa el código y tu nombre para unirte ahora.</p>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+              <label for="input-room-code" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">Código de sala</label>
+              <input id="input-room-code" type="text" maxlength="6" pattern="[A-Za-z0-9]{6}" title="Ingresa el código de 6 caracteres." placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" required class="w-full rounded-lg border-2 border-slate-600 bg-[#152538] px-3 py-2 text-center font-comic text-xl tracking-widest text-[#F7D117] uppercase focus:border-[#F7D117] focus:outline-none" />
             </div>
-          </fieldset>
-        </div>
-        <fieldset>
-          <legend class="text-xs uppercase tracking-wider text-slate-300 font-extrabold mb-2">
-            Si ambos fallan al adivinar
-          </legend>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="relative cursor-pointer">
-              <input class="game-setting-radio" type="radio" name="double-miss-action" value="restart" checked />
-              <span class="game-setting-choice flex h-full flex-col justify-center rounded-lg border-2 border-slate-700 bg-[#152538] px-3 py-2">
-                <strong class="text-sm">Repetir la ronda</strong>
-                <small class="mt-0.5 text-[10px] text-slate-400">Sin sumar puntos</small>
-              </span>
-            </label>
-            <label class="relative cursor-pointer">
-              <input class="game-setting-radio" type="radio" name="double-miss-action" value="continue" />
-              <span class="game-setting-choice flex h-full flex-col justify-center rounded-lg border-2 border-slate-700 bg-[#152538] px-3 py-2">
-                <strong class="text-sm">Seguir a la próxima</strong>
-                <small class="mt-0.5 text-[10px] text-slate-400">Ronda sin puntos</small>
-              </span>
-            </label>
+            <div class="space-y-1">
+              <label for="input-join-nickname" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">Tu nombre</label>
+              <input id="input-join-nickname" type="text" maxlength="18" autocomplete="nickname" required placeholder="Ej: Alex" class="w-full rounded-lg border-2 border-slate-600 bg-[#152538] px-3 py-2 text-sm font-bold text-white focus:border-[#F7D117] focus:outline-none" />
+            </div>
+          </div>
+          <button id="btn-join-room" type="submit" class="comic-btn w-full rounded-lg bg-[#F7D117] px-3 py-2 font-comic text-xl text-black">UNIRSE A LA PARTIDA</button>
+        </form>
+      </section>
+
+      <section data-setup-step="2" aria-labelledby="setup-step-2-title" tabindex="-1" hidden>
+        <h2 id="setup-step-2-title" tabindex="-1" class="font-comic text-2xl text-[#F7D117]">2. ARMA TU PARTIDA</h2>
+        <fieldset class="mt-4">
+          <legend class="text-xs uppercase tracking-wider text-slate-300 font-extrabold mb-2">¿Cuántas rondas quieres jugar?</legend>
+          <div id="round-options" class="grid grid-cols-5 gap-2">
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="round-count" value="1" /><span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2"><strong class="font-comic text-xl">1</strong><small class="text-[9px] uppercase">Ronda</small></span></label>
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="round-count" value="3" checked /><span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2"><strong class="font-comic text-xl">3</strong><small class="text-[9px] uppercase">Rondas</small></span></label>
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="round-count" value="5" /><span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2"><strong class="font-comic text-xl">5</strong><small class="text-[9px] uppercase">Rondas</small></span></label>
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="round-count" value="7" /><span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2"><strong class="font-comic text-xl">7</strong><small class="text-[9px] uppercase">Rondas</small></span></label>
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="round-count" value="9" /><span class="game-setting-choice flex flex-col items-center rounded-lg border-2 border-slate-700 bg-[#152538] py-2"><strong class="font-comic text-xl">9</strong><small class="text-[9px] uppercase">Rondas</small></span></label>
           </div>
         </fieldset>
-      </div>
+        <fieldset class="mt-5">
+          <legend class="text-xs uppercase tracking-wider text-slate-300 font-extrabold mb-2">Si ambos fallan al adivinar</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="double-miss-action" value="restart" checked /><span class="game-setting-choice flex h-full flex-col justify-center rounded-lg border-2 border-slate-700 bg-[#152538] px-3 py-2"><strong class="text-sm">Repetir la ronda</strong><small class="mt-0.5 text-[10px] text-slate-400">Sin sumar puntos</small></span></label>
+            <label class="relative cursor-pointer"><input class="game-setting-radio" type="radio" name="double-miss-action" value="continue" /><span class="game-setting-choice flex h-full flex-col justify-center rounded-lg border-2 border-slate-700 bg-[#152538] px-3 py-2"><strong class="text-sm">Seguir a la próxima</strong><small class="mt-0.5 text-[10px] text-slate-400">Ronda sin puntos</small></span></label>
+          </div>
+        </fieldset>
+      </section>
 
-      <!-- Opciones de juego -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Multijugador Online -->
-        <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black flex flex-col justify-between space-y-3">
-          <div>
-            <span class="inline-block bg-emerald-500 text-black text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-1">Online 2 Jugadores</span>
-            <h2 class="font-comic text-2xl text-white">MULTIJUGADOR</h2>
-            <p class="text-xs text-slate-300">Juega en tiempo real con un amigo usando un código de sala.</p>
-          </div>
-          <div class="space-y-2.5">
-            <button id="btn-create-room" class="w-full comic-btn bg-[#E62429] text-white font-comic text-2xl py-2 rounded-xl">
-              <span class="material-symbols-rounded" aria-hidden="true">bolt</span> CREAR SALA
-            </button>
-            <div class="flex gap-1.5">
-              <input
-                id="input-room-code"
-                type="text"
-                maxlength="6"
-                placeholder="CÓDIGO"
-                class="w-full bg-[#152538] text-[#F7D117] font-comic text-xl tracking-widest text-center uppercase px-2 py-1.5 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
-              />
-              <button id="btn-join-room" class="comic-btn bg-[#F7D117] text-black font-bold text-xs px-3.5 py-1.5 rounded-lg shrink-0">
-                UNIRSE
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1 Jugador vs CPU -->
-        <div class="bg-[#0D1B2A] p-4 rounded-xl border-2 border-black flex flex-col justify-between space-y-3">
-          <div>
-            <span class="inline-block bg-sky-400 text-black text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mb-1">1 Jugador</span>
-            <h2 class="font-comic text-2xl text-white">VS CPU (IA)</h2>
-            <p class="text-xs text-slate-300">Enfrenta a una inteligencia artificial estratégica que deduce tu personaje.</p>
-          </div>
-          <button id="btn-play-cpu" class="w-full comic-btn bg-sky-500 text-black font-comic text-2xl py-2.5 rounded-xl">
-            <span class="material-symbols-rounded" aria-hidden="true">smart_toy</span> JUGAR VS CPU
+      <section data-setup-step="3" aria-labelledby="setup-step-3-title" tabindex="-1" hidden>
+        <h2 id="setup-step-3-title" tabindex="-1" class="font-comic text-2xl text-[#F7D117]">3. MODO DE JUEGO</h2>
+        <p class="mt-1 mb-3 text-sm text-slate-300">Elige cómo quieres jugar.</p>
+        <div class="grid gap-2">
+          <button type="button" class="setup-mode-option rounded-xl border-2 border-slate-600 bg-[#0D1B2A] p-3 text-left" data-game-mode="CPU" aria-pressed="false">
+            <strong class="font-comic text-xl">VS CPU (IA)</strong><span class="mt-1 block text-xs text-slate-300">Juega contra una inteligencia artificial.</span>
+          </button>
+          <button type="button" class="setup-mode-option rounded-xl border-2 border-slate-600 bg-[#0D1B2A] p-3 text-left" data-game-mode="LOCAL" aria-pressed="false">
+            <strong class="font-comic text-xl">Presencial · un dispositivo</strong><span class="mt-1 block text-xs text-slate-300">Dos personas se turnan para usar la misma pantalla.</span>
+          </button>
+          <button type="button" class="setup-mode-option rounded-xl border-2 border-slate-600 bg-[#0D1B2A] p-3 text-left" data-game-mode="ONLINE" aria-pressed="false">
+            <strong class="font-comic text-xl">Multijugador online</strong><span class="mt-1 block text-xs text-slate-300">Jueguen con un código; pregunten y respondan en voz alta.</span>
           </button>
         </div>
-      </div>
+        <div id="online-setup-options" class="mt-3 space-y-2" hidden>
+          <p class="text-xs font-bold uppercase tracking-wider text-[#F7D117]">Crea una sala para invitar a otra persona.</p>
+          <button id="btn-create-room" type="button" class="online-action-option comic-btn w-full rounded-lg bg-[#E62429] px-3 py-2 font-comic text-lg text-white" data-online-action="create" aria-pressed="false">CREAR SALA</button>
+        </div>
+      </section>
 
-      <!-- Estado de conexión -->
-      <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
-        <span id="api-status-text"></span>
-        <span id="firebase-status-text"><span class="material-symbols-rounded" aria-hidden="true">sync</span> Conectando...</span>
+      <section data-setup-step="4" aria-labelledby="setup-step-4-title" tabindex="-1" hidden>
+        <h2 id="setup-step-4-title" tabindex="-1" class="font-comic text-2xl text-[#F7D117]">4. NOMBRES DE JUGADORES</h2>
+        <p id="setup-step-4-description" class="mt-1 mb-4 text-sm text-slate-300">Personaliza cómo aparecerán durante la partida.</p>
+        <div class="space-y-3">
+          <div id="player-name-wrap" class="space-y-1">
+            <label id="nickname-label" for="input-nickname" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">Tu nombre</label>
+            <input id="input-nickname" type="text" maxlength="18" placeholder="Ej: Tony, Wanda..." autocomplete="nickname" class="w-full rounded-lg border-2 border-slate-600 bg-[#0D1B2A] px-3.5 py-2.5 text-sm font-bold text-white focus:border-[#F7D117] focus:outline-none" />
+          </div>
+          <p id="cpu-name-note" class="rounded-lg border border-sky-400/40 bg-sky-950/40 p-3 text-sm text-slate-200" hidden>En el modo VS IA aparecerás como “Tú”; no necesitas escribir un nombre.</p>
+          <div id="local-opponent-name-wrap" class="space-y-1" hidden>
+            <label for="input-local-opponent-name" class="block text-xs uppercase tracking-wider text-[#F7D117] font-extrabold">Nombre de Jugador 2</label>
+            <input id="input-local-opponent-name" type="text" maxlength="18" placeholder="Jugador 2" autocomplete="off" class="w-full rounded-lg border-2 border-slate-600 bg-[#0D1B2A] px-3.5 py-2.5 text-sm font-bold text-white focus:border-[#F7D117] focus:outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <section data-setup-step="5" aria-labelledby="setup-step-5-title" tabindex="-1" hidden>
+        <h2 id="setup-step-5-title" tabindex="-1" class="font-comic text-2xl text-[#F7D117]">5. REVISA Y EMPIEZA</h2>
+        <p class="mt-1 mb-4 text-sm text-slate-300">Confirma los datos de tu partida.</p>
+        <dl class="space-y-2 rounded-xl border-2 border-black bg-[#0D1B2A] p-4 text-sm">
+          <div class="flex justify-between gap-3"><dt class="text-slate-400">Categoría</dt><dd id="setup-summary-category" class="text-right font-bold text-white"></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-slate-400">Modo</dt><dd id="setup-summary-mode" class="text-right font-bold text-white"></dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-slate-400">Rondas</dt><dd id="setup-summary-rounds" class="text-right font-bold text-white"></dd></div>
+          <div class="flex justify-between gap-3"><dt id="setup-summary-player-label" class="text-slate-400">Jugador</dt><dd id="setup-summary-player" class="text-right font-bold text-white"></dd></div>
+          <div id="setup-summary-opponent-row" class="gap-3" hidden><dt class="text-slate-400">Jugador 2</dt><dd id="setup-summary-opponent" class="text-right font-bold text-white"></dd></div>
+        </dl>
+        <p id="api-status-text" class="mt-3 text-xs text-slate-400"></p>
+      </section>
+
+      <p id="firebase-status-text" class="text-right text-xs text-slate-400"><span class="material-symbols-rounded" aria-hidden="true">sync</span> Conectando...</p>
+
+      <div class="flex items-center justify-between gap-3 border-t border-slate-700 pt-4">
+        <button id="btn-setup-back" type="button" class="comic-btn rounded-lg bg-slate-700 px-4 py-2 font-bold text-white" hidden>ATRÁS</button>
+        <span id="setup-step-spacer" aria-hidden="true"></span>
+        <button id="btn-setup-next" type="button" class="comic-btn rounded-xl bg-[#F7D117] px-5 py-2.5 font-comic text-xl text-black">SIGUIENTE</button>
       </div>
     </div>
   </div>
@@ -246,10 +221,16 @@
     </header>
 
     <!-- Banner de estado -->
-    <div id="status-banner" class="bg-gradient-to-r from-[#E62429] via-[#b81b20] to-[#E62429] border-b-2 border-black py-2 px-4 text-center shadow-md">
-      <p id="status-text" class="text-xs sm:text-sm font-bold text-white drop-shadow-[1px_1px_0_#000]">
-        Elige tu personaje secreto en el tablero.
-      </p>
+    <div id="status-banner" class="bg-gradient-to-r from-[#7f1d1d] via-[#E62429] to-[#7f1d1d] border-b-4 border-[#F7D117] px-3 py-3 shadow-lg sm:px-5 sm:py-4">
+      <div class="mx-auto flex max-w-5xl items-center justify-center gap-3 rounded-xl border-2 border-[#F7D117] bg-[#152538] px-4 py-3 text-center shadow-[0_3px_0_#000] sm:gap-4 sm:px-6 sm:py-4">
+        <span class="material-symbols-rounded flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#F7D117] bg-[#0D1B2A] text-2xl text-[#F7D117] sm:h-14 sm:w-14 sm:text-3xl" aria-hidden="true">tips_and_updates</span>
+        <div class="min-w-0">
+          <p class="mb-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#F7D117] sm:text-xs">ESTADO Y SIGUIENTE PASO</p>
+          <p id="status-text" role="status" aria-atomic="true" class="text-sm font-extrabold leading-snug text-white sm:text-lg">
+            Elige tu personaje secreto en el tablero.
+          </p>
+        </div>
+      </div>
     </div>
 
     <!-- Contenido Principal -->
@@ -289,17 +270,20 @@
       <aside class="lg:col-span-4 flex flex-col gap-4">
 
         <!-- Tu Personaje Secreto -->
-        <div class="bg-[#152538] p-3.5 rounded-xl comic-box">
+        <div id="player-secret-card" class="self-end w-full max-w-xs bg-[#152538] p-3.5 rounded-xl comic-box">
           <div class="flex items-center gap-3">
             <div id="player-secret-slot" class="w-20 h-24 rounded-lg bg-[#0D1B2A] border-2 border-dashed border-slate-500 flex items-center justify-center overflow-hidden shrink-0">
-              <span class="font-comic text-3xl text-slate-500">?</span>
+              <span class="material-symbols-rounded text-4xl text-[#F7D117]" aria-hidden="true">lock</span>
             </div>
             <div class="flex-1 min-w-0">
-              <p class="text-[11px] uppercase tracking-wider text-[#F7D117] font-bold">Tu Personaje Secreto</p>
+              <p id="player-secret-label" class="text-[11px] uppercase tracking-wider text-[#F7D117] font-bold">Tu Personaje Secreto</p>
               <h2 id="player-secret-name" class="font-comic text-2xl text-white truncate">Sin elegir</h2>
               <div id="player-secret-tags" class="flex flex-wrap gap-1 mt-1">
                 <span class="text-[11px] text-slate-400">Elige una tarjeta del tablero</span>
               </div>
+              <button id="btn-reveal-secret" type="button" hidden aria-pressed="false" aria-label="Mantén presionado para ver tu personaje secreto" class="comic-btn mt-2 min-h-11 w-full rounded-lg bg-[#F7D117] px-2 py-2 text-xs font-extrabold text-black">
+                VER MI PERSONAJE
+              </button>
             </div>
           </div>
         </div>
@@ -319,6 +303,15 @@
             <div class="flex items-center justify-between">
               <h3 class="font-comic text-2xl text-[#F7D117]">TU TURNO</h3>
               <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded font-semibold">Te toca preguntar</span>
+            </div>
+
+            <div id="manual-turn-controls" class="hidden space-y-3">
+              <p id="manual-turn-prompt" class="bg-[#0D1B2A] p-3 rounded-xl text-sm text-slate-200">
+                Haz tu pregunta en persona. La otra persona responde SÍ o NO; recuerden la pregunta y la respuesta.
+              </p>
+              <button id="btn-pass-turn" class="comic-btn w-full bg-[#F7D117] text-black font-comic text-2xl py-2 rounded-xl">
+                PASAR TURNO ➔
+              </button>
             </div>
 
             <!-- Esperando respuesta del rival online -->
@@ -351,7 +344,7 @@
                     type="text"
                     maxlength="90"
                     placeholder="Ej: ¿Tiene una capa?"
-                    class="flex-1 bg-[#0D1B2A] text-white text-xs px-3 py-2 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
+                    class="min-w-0 flex-1 bg-[#0D1B2A] text-white text-xs px-3 py-2 rounded-lg border-2 border-slate-600 focus:border-[#F7D117] focus:outline-none"
                   />
                   <button id="btn-send-custom" class="comic-btn bg-[#E62429] text-white font-bold text-xs px-3 py-1.5 rounded-lg">
                     Enviar
@@ -403,7 +396,7 @@
         </div>
 
         <!-- Historial en vivo -->
-        <div class="bg-[#152538] p-3.5 rounded-xl comic-box flex flex-col">
+        <div id="history-panel" class="bg-[#152538] p-3.5 rounded-xl comic-box flex flex-col">
           <h3 class="font-comic text-xl text-white mb-2 flex items-center justify-between">
             <span><span class="material-symbols-rounded" aria-hidden="true">history</span> HISTORIAL EN VIVO</span>
             <span id="turn-counter" class="text-xs font-sans text-slate-400 font-semibold">Turno 0</span>
@@ -415,6 +408,13 @@
       </aside>
     </main>
   </div>
+
+  <dialog id="local-handoff" aria-labelledby="local-handoff-title" aria-describedby="local-handoff-description local-handoff-privacy" class="w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-[#F7D117] bg-[#152538] p-6 text-center text-white shadow-2xl">
+    <h1 id="local-handoff-title" class="font-comic text-3xl text-[#F7D117]">PASA EL DISPOSITIVO</h1>
+    <p id="local-handoff-description" class="mt-3 text-sm text-slate-200"></p>
+    <p id="local-handoff-privacy" class="mt-2 text-xs text-slate-400">Por privacidad, no cierres esta pausa hasta que el dispositivo esté con la otra persona.</p>
+    <button id="btn-local-handoff" autofocus aria-describedby="local-handoff-privacy" class="comic-btn mt-5 w-full rounded-xl bg-[#F7D117] px-4 py-3 font-comic text-2xl text-black"></button>
+  </dialog>
 
   <!-- Modal de Confirmación de Adivinanza -->
   <div id="guess-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -444,12 +444,12 @@
 
       <div class="grid grid-cols-2 gap-4 pt-1">
         <div class="bg-[#0D1B2A] p-3 rounded-xl border-2 border-slate-700">
-          <p class="text-[11px] uppercase text-[#F7D117] font-bold mb-1">Tu personaje</p>
+          <p id="end-my-label" class="text-[11px] uppercase text-[#F7D117] font-bold mb-1">Tu personaje</p>
           <div id="end-my-img" class="w-24 h-28 mx-auto rounded-lg overflow-hidden border border-black"></div>
           <p id="end-my-name" class="font-comic text-xl mt-1.5 text-white"></p>
         </div>
         <div class="bg-[#0D1B2A] p-3 rounded-xl border-2 border-slate-700">
-          <p class="text-[11px] uppercase text-[#E62429] font-bold mb-1">Personaje Rival</p>
+          <p id="end-opp-label" class="text-[11px] uppercase text-[#E62429] font-bold mb-1">Personaje Rival</p>
           <div id="end-opp-img" class="w-24 h-28 mx-auto rounded-lg overflow-hidden border border-black"></div>
           <p id="end-opp-name" class="font-comic text-xl mt-1.5 text-white"></p>
         </div>

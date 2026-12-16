@@ -418,7 +418,7 @@ const theme = {
   logo: "MARVEL",
   optionLabel: "MARVEL",
   summary: (count) =>
-    `${count} personajes de Marvel \u2022 Multijugador Online & Modo CPU`,
+    `${count} personajes de Marvel \u2022 Elige tu modo de juego`,
   setupDescription: (count) =>
     `Haz clic en uno de los ${count} personajes de Marvel. La CPU elegir\u00e1 el suyo en secreto.`,
   questionsHeading: "Preguntas de rasgos Marvel:",

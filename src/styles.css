@@ -46,6 +46,16 @@
       box-shadow: 4px 4px 0px #000000;
     }
 
+    #local-handoff::backdrop {
+      background: rgba(0, 0, 0, 0.88);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    #local-handoff:modal {
+      overscroll-behavior: contain;
+    }
+
     .category-option {
       background: #152538;
       border-color: #475569;
@@ -91,6 +101,17 @@
       background: #E62429;
       border-color: #F7D117;
       color: #ffffff;
+    }
+
+    .setup-mode-option.is-selected {
+      border-color: #F7D117;
+      background-color: #24354a;
+      box-shadow: 0 0 0 1px rgba(247, 209, 23, 0.2);
+    }
+
+    .online-action-option.is-selected {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
     }
 
     body[data-category="disney"] {
@@ -366,6 +387,18 @@
       cursor: not-allowed;
     }
 
+    #btn-reveal-secret {
+      min-height: 44px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #btn-reveal-secret:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+
     /* Animación 3D de volteo de tarjeta */
     .card-scene {
       perspective: 900px;
@@ -552,12 +585,27 @@
       }
 
       #game-screen #status-banner {
-        padding: 0.5rem 0.75rem;
+        padding: 0.5rem;
+      }
+
+      #game-screen #status-banner > div {
+        gap: 0.6rem;
+        padding: 0.6rem 0.7rem;
+      }
+
+      #game-screen #status-banner > div > span {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.35rem;
       }
 
       #game-screen #status-text {
-        font-size: 0.72rem;
-        line-height: 1.25;
+        font-size: clamp(0.85rem, 3.8vw, 0.95rem);
+        line-height: 1.3;
+      }
+
+      #game-screen #questions-list {
+        max-height: 10rem;
       }
 
       #game-screen #board-grid {
