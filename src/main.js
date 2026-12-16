@@ -974,8 +974,21 @@ function updateSetupSummary() {
     dom.inputLocalOpponentName.value.trim() || "Jugador 2";
 }
 
+function getSetupSteps() {
+  return selectedGameMode === "CPU" ? [1, 2, 3, 5] : [1, 2, 3, 4, 5];
+}
+
+function updateSetupStepAnnouncer() {
+  const steps = getSetupSteps();
+  const stepTitle = document.getElementById(`setup-step-${setupStep}-title`);
+  const stepPosition = steps.indexOf(setupStep) + 1;
+  dom.setupStepAnnouncer.textContent =
+    `Paso ${stepPosition} de ${steps.length}: ${stepTitle.textContent}`;
+}
+
 function setSetupStep(step, moveFocus = true) {
   setupStep = Math.min(5, Math.max(1, step));
+  if (selectedGameMode === "CPU" && setupStep === 4) setupStep = 5;
   document.querySelectorAll("[data-setup-step]").forEach((section) => {
     section.hidden = Number(section.dataset.setupStep) !== setupStep;
   });
@@ -992,8 +1005,13 @@ function setSetupStep(step, moveFocus = true) {
   dom.setupStepBack.hidden = setupStep === 1;
   dom.setupStepNext.textContent =
     setupStep === 5 ? "INICIAR PARTIDA" : "SIGUIENTE";
-  dom.setupStepAnnouncer.textContent =
-    `Paso ${setupStep} de 5: ${document.getElementById(`setup-step-${setupStep}-title`).textContent}`;
+  if (setupStep === 5) {
+    document.getElementById("setup-step-5-title").textContent =
+      selectedGameMode === "CPU"
+        ? "4. REVISA Y EMPIEZA"
+        : "5. REVISA Y EMPIEZA";
+  }
+  updateSetupStepAnnouncer();
   if (setupStep === 4) {
     const isCpuMode = selectedGameMode === "CPU";
     dom.setupStep4Title.textContent = isCpuMode
@@ -1040,6 +1058,7 @@ function selectSetupMode(mode) {
     });
   }
   updateSetupSummary();
+  if (setupStep === 3) updateSetupStepAnnouncer();
 }
 
 function selectOnlineAction(action) {
@@ -1073,6 +1092,10 @@ async function advanceSetup() {
     }
     if (selectedGameMode === "ONLINE" && !selectedOnlineAction) {
       showToast("Elige si quieres crear o unirte a una sala.");
+      return;
+    }
+    if (selectedGameMode === "CPU") {
+      setSetupStep(5);
       return;
     }
   }
@@ -2466,7 +2489,11 @@ dom.joinRoomForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void joinOnlineRoom(dom.inputJoinNickname.value);
 });
-dom.setupStepBack.addEventListener("click", () => setSetupStep(setupStep - 1));
+dom.setupStepBack.addEventListener("click", () =>
+  setSetupStep(
+    setupStep === 5 && selectedGameMode === "CPU" ? 3 : setupStep - 1,
+  ),
+);
 dom.setupStepNext.addEventListener("click", advanceSetup);
 dom.btnLocalHandoff.addEventListener("click", continueLocalHandoff);
 dom.localHandoff.addEventListener("cancel", (event) => {
